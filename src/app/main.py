@@ -19,6 +19,7 @@ from app.models import models  # noqa: F401 — register ORM tables with Base.me
 _DEFAULT_CORS_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
+    "https://gradvision.vercel.app",
 ]
 
 
