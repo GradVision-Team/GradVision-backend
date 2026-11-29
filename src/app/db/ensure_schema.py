@@ -74,14 +74,18 @@ def ensure_schema() -> list[str]:
         to_index.append((index_name, table, column, unique))
 
     if to_index:
-        with engine.begin() as conn:
-            for index_name, table, column, unique in to_index:
-                unique_sql = "UNIQUE " if unique else ""
-                conn.execute(
-                    text(
-                        f'CREATE {unique_sql}INDEX IF NOT EXISTS "{index_name}" '
-                        f'ON "{table}" ("{column}")'
+        for index_name, table, column, unique in to_index:
+            unique_sql = "UNIQUE " if unique else ""
+            try:
+                with engine.begin() as conn:
+                    conn.execute(
+                        text(
+                            f'CREATE {unique_sql}INDEX IF NOT EXISTS "{index_name}" '
+                            f'ON "{table}" ("{column}")'
+                        )
                     )
-                )
+            except Exception as exc:
+                # Parallel workers may race on first boot; columns already exist.
+                print(f"ensure_schema index {index_name} skipped: {exc!r}")
 
     return added
