@@ -75,7 +75,7 @@ Suggested Render settings (repo root; leave Root Directory empty):
 
 | Setting | Value |
 |---------|--------|
-| Build Command | `uv sync --frozen && uv run alembic upgrade head` |
+| Build Command | `uv sync --frozen && uv run alembic upgrade head && uv run python scripts/seed_db.py` |
 | Start Command | `uv run uvicorn app.main:app --host 0.0.0.0 --port $PORT --app-dir src` |
 | Health Check Path | `/health` |
 
