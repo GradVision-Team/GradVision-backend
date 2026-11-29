@@ -10,11 +10,6 @@ from app.schemas.universities import (
     ProfessorRead,
     UniversitySummary,
 )
-from app.crud.universities import (
-    get_professors,
-    search_universities,
-)
-
 from app.crud.programs import search_programs as search_programs_crud
 from app.models.models import DegreeType
 from app.schemas.programs import ProgramSearchResult
@@ -62,7 +57,7 @@ def get_professors_endpoint(
 )
 def search_programs_endpoint(
     search: str | None = None,
-    location: str | None = None,
+    location: list[str] | None = Query(None),
     degree_type: list[DegreeType] | None = Query(None),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),

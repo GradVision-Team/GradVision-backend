@@ -54,7 +54,7 @@ def get_program_by_id(db: Session, program_id: int) -> Program | None:
 def search_programs(
     db: Session,
     search: str | None = None,
-    location: str | None = None,
+    location: list[str] | None = None,
     degree_type: list[DegreeType] | None = None,
     limit: int = 50,
     offset: int = 0,
@@ -84,9 +84,11 @@ def search_programs(
         location_filters = [
             University.location.ilike(f"%{value}%")
             for value in location
+            if value
         ]
 
-        statement = statement.where(or_(*location_filters))
+        if location_filters:
+            statement = statement.where(or_(*location_filters))
 
     if degree_type:
         statement = statement.where(
