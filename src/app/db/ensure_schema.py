@@ -30,57 +30,58 @@ _INDEXES: list[tuple[str, str, str, bool]] = [
 
 
 def ensure_schema() -> list[str]:
-    """Ensure explore/OpenAlex columns exist. Returns names of columns that were added."""
+    """Ensure explore/OpenAlex columns exist. Returns names of columns that were added.
+
+    Inspect first, then alter in a short transaction — never reflect while holding
+    an open write transaction (that can deadlock on Postgres).
+    """
     inspector = inspect(engine)
     existing_tables = set(inspector.get_table_names())
+
+    to_add: list[tuple[str, str, str]] = []
+    for table, column, sql_type in _MISSING_COLUMNS:
+        if table not in existing_tables:
+            continue
+        existing_columns = {col["name"] for col in inspector.get_columns(table)}
+        if column not in existing_columns:
+            to_add.append((table, column, sql_type))
+
     added: list[str] = []
-
-    with engine.begin() as conn:
-        for table, column, sql_type in _MISSING_COLUMNS:
-            if table not in existing_tables:
-                continue
-
-            existing_columns = {
-                col["name"] for col in inspector.get_columns(table)
-            }
-            if column in existing_columns:
-                continue
-
-            # Postgres and modern SQLite both support IF NOT EXISTS on ADD COLUMN.
-            conn.execute(
-                text(
-                    f'ALTER TABLE "{table}" '
-                    f"ADD COLUMN IF NOT EXISTS \"{column}\" {sql_type}"
+    if to_add:
+        with engine.begin() as conn:
+            for table, column, sql_type in to_add:
+                conn.execute(
+                    text(
+                        f'ALTER TABLE "{table}" '
+                        f'ADD COLUMN IF NOT EXISTS "{column}" {sql_type}'
+                    )
                 )
-            )
-            added.append(f"{table}.{column}")
+                added.append(f"{table}.{column}")
 
-        # Refresh inspector after alters for index creation.
-        inspector = inspect(engine)
-        existing_tables = set(inspector.get_table_names())
+    # Re-inspect after commits for indexes.
+    inspector = inspect(engine)
+    existing_tables = set(inspector.get_table_names())
+    to_index: list[tuple[str, str, str, bool]] = []
+    for index_name, table, column, unique in _INDEXES:
+        if table not in existing_tables:
+            continue
+        existing_columns = {col["name"] for col in inspector.get_columns(table)}
+        if column not in existing_columns:
+            continue
+        existing_indexes = {idx["name"] for idx in inspector.get_indexes(table)}
+        if index_name in existing_indexes:
+            continue
+        to_index.append((index_name, table, column, unique))
 
-        for index_name, table, column, unique in _INDEXES:
-            if table not in existing_tables:
-                continue
-
-            existing_columns = {
-                col["name"] for col in inspector.get_columns(table)
-            }
-            if column not in existing_columns:
-                continue
-
-            existing_indexes = {
-                idx["name"] for idx in inspector.get_indexes(table)
-            }
-            if index_name in existing_indexes:
-                continue
-
-            unique_sql = "UNIQUE " if unique else ""
-            conn.execute(
-                text(
-                    f"CREATE {unique_sql}INDEX IF NOT EXISTS \"{index_name}\" "
-                    f'ON "{table}" ("{column}")'
+    if to_index:
+        with engine.begin() as conn:
+            for index_name, table, column, unique in to_index:
+                unique_sql = "UNIQUE " if unique else ""
+                conn.execute(
+                    text(
+                        f'CREATE {unique_sql}INDEX IF NOT EXISTS "{index_name}" '
+                        f'ON "{table}" ("{column}")'
+                    )
                 )
-            )
 
     return added

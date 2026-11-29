@@ -36,12 +36,20 @@ def _cors_origins() -> list[str]:
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
     # create_all does not add columns to existing tables (e.g. FastAPI Cloud Postgres).
-    added = ensure_schema()
-    if added:
-        print(f"Added missing schema columns: {', '.join(added)}")
-    # Production DBs often have schema but no catalog rows yet.
-    if ensure_catalog_seeded():
-        print("Seeded empty catalog with mock universities/programs.")
+    try:
+        added = ensure_schema()
+        if added:
+            print(f"Added missing schema columns: {', '.join(added)}")
+    except Exception as exc:
+        # Do not block app boot forever on schema repair; search will keep 500ing
+        # until this succeeds on a later deploy/restart.
+        print(f"ensure_schema failed: {exc!r}")
+    try:
+        # Production DBs often have schema but no catalog rows yet.
+        if ensure_catalog_seeded():
+            print("Seeded empty catalog with mock universities/programs.")
+    except Exception as exc:
+        print(f"ensure_catalog_seeded failed: {exc!r}")
     yield
 
 
