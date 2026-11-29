@@ -14,6 +14,7 @@ from app.routes import task as tasks_routes
 from app.routes import search as search_routes
 from app.core.database import Base, engine
 from app.core.exceptions import http_exception_handler, validation_exception_handler
+from app.db.ensure_schema import ensure_schema
 from app.db.seed_catalog import ensure_catalog_seeded
 from app.models import models  # noqa: F401 — register ORM tables with Base.metadata
 
@@ -34,6 +35,10 @@ def _cors_origins() -> list[str]:
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
+    # create_all does not add columns to existing tables (e.g. FastAPI Cloud Postgres).
+    added = ensure_schema()
+    if added:
+        print(f"Added missing schema columns: {', '.join(added)}")
     # Production DBs often have schema but no catalog rows yet.
     if ensure_catalog_seeded():
         print("Seeded empty catalog with mock universities/programs.")
