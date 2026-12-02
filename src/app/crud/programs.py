@@ -116,7 +116,11 @@ def search_programs(
             for professor in university.professors
         ]
 
-        match_score = calculate_match_score(program, user)
+        match_score = calculate_match_score(
+            program,
+            user,
+            professors=university.professors,
+        )
 
         future_events = [
             event.event_date
@@ -146,5 +150,15 @@ def search_programs(
                 professors=professors,
             )
         )
+
+    # Highest similarity first; programs with no score sink to the bottom.
+    results.sort(
+        key=lambda result: (
+            result.match_score is None,
+            -(result.match_score or 0),
+            result.university.university_name,
+            result.program_name,
+        )
+    )
 
     return results
