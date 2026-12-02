@@ -2,10 +2,10 @@
 
 from fastapi import FastAPI, Depends, Query, HTTPException, status
 from sqlalchemy.orm import Session
-from app.core.database import get_db
+from ..core.database import get_db
 
-from app.crud.papers import get_papers_by_professor, search_papers
-from app.schemas.papers import Paper
+from ..crud.papers import get_papers_by_professor, search_papers
+from ..schemas.papers import Paper
 
 # endpoints: /professors/{id}/papers (papers linked to one professor), /papers (for general search)
 

@@ -4,7 +4,7 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.schemas.programs import ProgramSummary
+from ..schemas.programs import ProgramSummary
 
 
 class UniversitySummary(BaseModel):

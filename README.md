@@ -9,10 +9,22 @@ Setup virtual environment / dependencies (uv makes this easy!):
 uv sync
 ```
 
-Navigate to the src/ directory:
+Set up databases:
 
 ```bash
-cd src
+uv run alembic upgrade head
+```
+
+Seed the website with test data:
+
+```bash
+uv run python scripts\seed_db.py --reset
+```
+
+Set up JWT Secret Key:
+
+```bash
+$env:JWT_SECRET_KEY = (uv run python -c "import secrets; print(secrets.token_hex(32))").Trim()
 ```
 
 Startup the fastapi app (this will automatically detect the entrypoint - see `[tool.fastapi]` in `pyproject.toml`):

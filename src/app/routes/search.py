@@ -1,23 +1,25 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from app.core.database import get_db
-from app.crud.universities import (
+from ..core.database import get_db
+from ..crud.universities import (
     get_professors,
     search_universities,
 )
-from app.schemas.universities import (
+from ..schemas.universities import (
     ProfessorRead,
     UniversitySummary,
 )
-from app.crud.universities import (
+from ..crud.universities import (
     get_professors,
     search_universities,
 )
 
-from app.crud.programs import search_programs as search_programs_crud
-from app.models.models import DegreeType
-from app.schemas.programs import ProgramSearchResult
+from ..crud.programs import search_programs as search_programs_crud
+from ..models.models import DegreeType
+from ..schemas.programs import ProgramSearchResult
+from ..api.deps import get_current_user
+from ..models.models import User as UserModel
 
 router = APIRouter(prefix="/search", tags=["Search"])
 
@@ -62,14 +64,16 @@ def get_professors_endpoint(
 )
 def search_programs_endpoint(
     search: str | None = None,
-    location: str | None = None,
+    location: list[str] | None = Query(None),
     degree_type: list[DegreeType] | None = Query(None),
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
+    current_user: UserModel = Depends(get_current_user),
 ):
     return search_programs_crud(
         db=db,
+        user=current_user,
         search=search,
         location=location,
         degree_type=degree_type,

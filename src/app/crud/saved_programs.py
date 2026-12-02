@@ -3,8 +3,8 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app.models.models import Program as ProgramModel
-from app.models.models import SavedProgram as SavedProgramModel
+from ..models.models import Program as ProgramModel
+from ..models.models import SavedProgram as SavedProgramModel
 
 
 def get_saved_program(

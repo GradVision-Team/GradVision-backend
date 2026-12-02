@@ -5,7 +5,7 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-from app.schemas.past_education import PastEducation, PastEducationCreate
+from ..schemas.past_education import PastEducation, PastEducationCreate
 
 
 class UserCreate(BaseModel):

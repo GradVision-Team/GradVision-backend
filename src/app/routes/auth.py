@@ -4,17 +4,17 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from jwt.exceptions import InvalidTokenError
 
-from app.core.security import (
+from ..core.security import (
     create_access_token,
     create_refresh_token,
     decode_refresh_token,
 )
-from app.core.database import get_db
-from app.crud import auth as auth_crud
-from app.crud.user import get_user_by_id
-from app.schemas.auth import LoginRequest, RefreshRequest
-from app.schemas.common import SuccessResponse
-from app.schemas.token import Token
+from ..core.database import get_db
+from ..crud import auth as auth_crud
+from ..crud.user import get_user_by_id
+from ..schemas.auth import LoginRequest, RefreshRequest
+from ..schemas.common import SuccessResponse
+from ..schemas.token import Token
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 

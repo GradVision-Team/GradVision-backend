@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel
 
-from app.schemas.users import User
+from ..schemas.users import User
 
 
 class SuccessResponse(BaseModel):

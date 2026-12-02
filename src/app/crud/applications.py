@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import select
-from app.models.models import Application as ApplicationModel, Program as ProgramModel, Task as TaskModel
-from app.schemas.applications import ApplicationUpdate
+from ..models.models import Application as ApplicationModel, Program as ProgramModel, Task as TaskModel
+from ..schemas.applications import ApplicationUpdate
 
 def get_user_applications(
     db: Session,

@@ -5,7 +5,7 @@ from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.models import DegreeType
+from ..models.models import DegreeType
 
 
 class ProgramIdRequest(BaseModel):
@@ -84,7 +84,7 @@ class ProgramSearchResult(BaseModel):
     funding_available: bool = False
     program_start: Optional[int] = None
     program_end: Optional[int] = None
-    match_score: int = 0
+    match_score: int | None = Field(default=None, ge=0, le=100)
     next_deadline: Optional[date] = None
 
     university: ProgramSearchResultUniversity

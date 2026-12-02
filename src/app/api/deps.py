@@ -11,10 +11,10 @@ from fastapi.security import OAuth2PasswordBearer
 from jwt.exceptions import InvalidTokenError
 from sqlalchemy.orm import Session
 
-from app.core.database import get_db
-from app.core.security import decode_access_token
-from app.crud.user import get_user_by_id
-from app.models.models import User as UserModel
+from ..core.database import get_db
+from ..core.security import decode_access_token
+from ..crud.user import get_user_by_id
+from ..models.models import User as UserModel
 
 
 oauth2_scheme = OAuth2PasswordBearer(

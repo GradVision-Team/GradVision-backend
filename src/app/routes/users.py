@@ -3,15 +3,15 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user
-from app.core.database import get_db
-from app.crud import programs as programs_crud
-from app.crud import saved_programs as saved_programs_crud
-from app.crud import user as user_crud
-from app.models.models import User as UserModel
-from app.schemas.common import SuccessResponse, UserCreateResponse
-from app.schemas.programs import ProgramIdRequest, ProgramSummary
-from app.schemas.users import User, UserCreate, UserUpdate
+from ..api.deps import get_current_user
+from ..core.database import get_db
+from ..crud import programs as programs_crud
+from ..crud import saved_programs as saved_programs_crud
+from ..crud import user as user_crud
+from ..models.models import User as UserModel
+from ..schemas.common import SuccessResponse, UserCreateResponse
+from ..schemas.programs import ProgramIdRequest, ProgramSummary
+from ..schemas.users import User, UserCreate, UserUpdate
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -70,10 +70,7 @@ def save_program(
             detail="Program not found",
         )
     if saved_programs_crud.get_saved_program(db, id, body.program_id) is not None:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Program is already saved",
-        )
+        return SuccessResponse()
     saved_programs_crud.save_program(db, id, body.program_id)
     return SuccessResponse()
  

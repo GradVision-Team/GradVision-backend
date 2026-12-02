@@ -3,11 +3,11 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app.core.security import hash_password
-from app.models.models import PastEducation as PastEducationModel
-from app.models.models import User as UserModel
-from app.schemas.past_education import PastEducationCreate
-from app.schemas.users import UserCreate, UserUpdate
+from ..core.security import hash_password
+from ..models.models import PastEducation as PastEducationModel
+from ..models.models import User as UserModel
+from ..schemas.past_education import PastEducationCreate
+from ..schemas.users import UserCreate, UserUpdate
 
 
 def _user_query():
