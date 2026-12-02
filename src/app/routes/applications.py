@@ -1,17 +1,17 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user
-from app.core.database import get_db
-from app.crud import applications as application_crud
-from app.models.models import User as UserModel
-from app.schemas.applications import (
+from ..api.deps import get_current_user
+from ..core.database import get_db
+from ..crud import applications as application_crud
+from ..models.models import User as UserModel
+from ..schemas.applications import (
     Application as ApplicationSchema,
     ApplicationCreateResponse,
     ApplicationUpdate,
 )
-from app.schemas.common import SuccessResponse
-from app.schemas.programs import ProgramIdRequest
+from ..schemas.common import SuccessResponse
+from ..schemas.programs import ProgramIdRequest
 
 router = APIRouter(tags=["Applications"])
 

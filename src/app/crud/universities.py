@@ -1,7 +1,9 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
-from app.models.models import DegreeType, Professor, Program, University
-from app.schemas.universities import UniversitySummary
+from app.crud.user import get_user_by_id as get_user
+from app.models.models import Professor, Program, University
+from app.schemas.universities import ProfessorRead, UniversitySummary
+from app.schemas.programs import ProgramSummary
 
 def list_universities(
     db: Session,

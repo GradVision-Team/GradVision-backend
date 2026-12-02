@@ -13,18 +13,22 @@ Requires Python 3.14+ and [uv](https://docs.astral.sh/uv/).
 uv sync
 ```
 
-### 2. Set environment variables
-
-| Variable | Required | Default | Purpose |
-|----------|----------|---------|---------|
-| `JWT_SECRET_KEY` | **Yes** | — | Secret used to sign JWTs. The app will not start without it. |
-| `DATABASE_URL` | No | `sqlite:///./gradvision.db` | Database connection string (relative to where you run the commands). Postgres URLs are normalized for SQLAlchemy + psycopg. |
-| `CORS_ORIGINS` | No | `http://localhost:3000`, `http://127.0.0.1:3000` | Comma-separated browser origins allowed by CORS (e.g. your Vercel URL). |
-
-Generate a secret and export it in every terminal you use for the app:
+Set up databases:
 
 ```bash
-export JWT_SECRET_KEY="$(openssl rand -hex 32)"
+uv run alembic upgrade head
+```
+
+Seed the website with test data:
+
+```bash
+uv run python scripts\seed_db.py --reset
+```
+
+Set up JWT Secret Key:
+
+```bash
+$env:JWT_SECRET_KEY = (uv run python -c "import secrets; print(secrets.token_hex(32))").Trim()
 ```
 
 > Changing the secret invalidates all previously issued tokens.

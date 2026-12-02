@@ -2,9 +2,9 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select
 from datetime import datetime, timezone
 
-from app.models.models import User, RefreshToken
-from app.core.security import verify_password
-from app.core.security import (hash_refresh_token, verify_password)
+from ..models.models import User, RefreshToken
+from ..core.security import verify_password
+from ..core.security import (hash_refresh_token, verify_password)
 
 def auth_login(db: Session, email: str, password: str) -> User | None:
     user = db.execute(

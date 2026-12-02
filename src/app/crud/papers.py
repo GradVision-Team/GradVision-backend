@@ -3,7 +3,7 @@ from datetime import date
 from sqlalchemy import String, cast, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.models.models import Paper, Professor, ProfessorPaper
+from ..models.models import Paper, Professor, ProfessorPaper
 
 
 def _paper_query():

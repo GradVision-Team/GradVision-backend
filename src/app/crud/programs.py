@@ -2,15 +2,17 @@ from sqlalchemy import select, or_
 from sqlalchemy.orm import Session, selectinload
 from datetime import date
 
-from app.crud.user import get_user_by_id as get_user
-from app.models.models import Program, SavedProgram
+from ..crud.user import get_user_by_id as get_user
+from ..models.models import Program, SavedProgram
 
-from app.models.models import DegreeType, Program, University
-from app.schemas.programs import (
+from ..models.models import DegreeType, Program, University
+from ..schemas.programs import (
     ProgramSearchProfessor,
     ProgramSearchResult,
     ProgramSearchResultUniversity,
 )
+from ..models.models import User
+from ..services.program_matching import calculate_match_score
 
 def get_program(db: Session, program_id: int) -> Program | None:
     """Return one program with its events loaded, or None if it doesn't exist.
@@ -53,6 +55,7 @@ def get_program_by_id(db: Session, program_id: int) -> Program | None:
 
 def search_programs(
     db: Session,
+    user: User,
     search: str | None = None,
     location: list[str] | None = None,
     degree_type: list[DegreeType] | None = None,
@@ -113,35 +116,7 @@ def search_programs(
             for professor in university.professors
         ]
 
-        search_text = " ".join(
-            [
-                program.program_name or "",
-                program.field or "",
-                *(program.program_content or []),
-                *[
-                    interest
-                    for professor in university.professors
-                    for interest in (professor.research_interests or [])
-                ],
-            ]
-        ).lower()
-
-        search_terms = (
-            search.lower().split()
-            if search
-            else []
-        )
-
-        matching_terms = sum(
-            term in search_text
-            for term in search_terms
-        )
-
-        match_score = (
-            round((matching_terms / len(search_terms)) * 100)
-            if search_terms
-            else 0
-        )
+        match_score = calculate_match_score(program, user)
 
         future_events = [
             event.event_date

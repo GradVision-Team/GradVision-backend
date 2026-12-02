@@ -10,9 +10,16 @@ from app.schemas.universities import (
     ProfessorRead,
     UniversitySummary,
 )
+from app.crud.universities import (
+    get_professors,
+    search_universities,
+)
+
 from app.crud.programs import search_programs as search_programs_crud
 from app.models.models import DegreeType
 from app.schemas.programs import ProgramSearchResult
+from app.api.deps import get_current_user
+from app.models.models import User as UserModel
 
 router = APIRouter(prefix="/search", tags=["Search"])
 
@@ -62,9 +69,11 @@ def search_programs_endpoint(
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
+    current_user: UserModel = Depends(get_current_user),
 ):
     return search_programs_crud(
         db=db,
+        user=current_user,
         search=search,
         location=location,
         degree_type=degree_type,

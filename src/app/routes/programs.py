@@ -2,12 +2,12 @@
 
 from fastapi import FastAPI, Depends, Query, HTTPException, status
 from sqlalchemy.orm import Session
-from app.core.database import get_db
+from ..core.database import get_db
 
-from app.crud.universities import list_universities
-from app.crud.programs import get_program
-from app.schemas.universities import UniversitySummary
-from app.schemas.programs import Program
+from ..crud.universities import list_universities
+from ..crud.programs import get_program
+from ..schemas.universities import UniversitySummary
+from ..schemas.programs import Program
 
 # endpoints: /api/universities/ (list universities)
 # /api/program/{program_id} (get full detail for one program)
