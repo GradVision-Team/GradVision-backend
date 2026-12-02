@@ -87,9 +87,11 @@ def search_programs(
         location_filters = [
             University.location.ilike(f"%{value}%")
             for value in location
+            if value
         ]
 
-        statement = statement.where(or_(*location_filters))
+        if location_filters:
+            statement = statement.where(or_(*location_filters))
 
     if degree_type:
         statement = statement.where(
