@@ -22,6 +22,8 @@ PROTECTED = {
     ("GET", "/api/users/{user_id}/calendar/"),
     ("PATCH", "/api/tasks/{task_id}"),
     ("DELETE", "/api/tasks/{task_id}"),
+    # Needs a login because the % Match score is based on the user's profile.
+    ("GET", "/api/search/programs"),
 }
 
 PUBLIC = {

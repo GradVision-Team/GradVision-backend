@@ -384,14 +384,18 @@ class TestSavedPrograms:
             }
         ]
 
-    def test_saving_twice_is_rejected(self, client, user, seeded_catalog):
+    def test_saving_twice_is_ok_and_does_not_duplicate(self, client, user, seeded_catalog):
+        # Saving a program that is already saved just succeeds again, so the
+        # Explore page's Save button never shows an error. It must not add a second copy.
         body = {"program_id": seeded_catalog["ai_masters"].program_id}
         client.post(self.url(user.user_id), headers=user.headers, json=body)
 
         response = client.post(self.url(user.user_id), headers=user.headers, json=body)
+        listed = client.get(self.url(user.user_id), headers=user.headers)
 
-        assert response.status_code == 400
-        assert response.json() == {"success": False, "error": "Program is already saved"}
+        assert response.status_code == 201
+        assert response.json() == {"success": True}
+        assert len(listed.json()) == 1
 
     def test_saving_unknown_program(self, client, user):
         response = client.post(
