@@ -3,6 +3,8 @@ Backend for the COMPE561 Full Stack Web Development course, built with FastAPI.
 
 The API yaml lives in [`docs/GradVision_API.yaml`](docs/GradVision_API.yaml); models and design notes are in [`docs/backend-wireframe-and-models.md`](docs/backend-wireframe-and-models.md).
 
+**Quickest way to run everything (database + backend + frontend):** use Docker Compose. The `docker-compose.yml` and steps are in the frontend repo: see [DOCKER.md](https://github.com/GradVision-Team/GradVision-frontend/blob/main/DOCKER.md).
+
 ## Getting Started
 
 ### 1. Install dependencies
