@@ -1,4 +1,5 @@
 """Password hashing utilities (used by user signup/update and future auth)."""
+
 import os
 import hashlib
 import uuid
@@ -49,13 +50,12 @@ def decode_access_token(token: str) -> dict:
         algorithms=[JWT_ALGORITHM],
     )
 
+
 def create_refresh_token(
     user_id: int,
 ) -> tuple[str, str, datetime]:
     jti = str(uuid.uuid4())
-    expires = datetime.now(timezone.utc) + timedelta(
-        days=REFRESH_TOKEN_EXPIRE_DAYS
-    )
+    expires = datetime.now(timezone.utc) + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
 
     payload = {
         "sub": str(user_id),
@@ -87,6 +87,4 @@ def decode_refresh_token(token: str) -> dict:
 
 
 def hash_refresh_token(token: str) -> str:
-    return hashlib.sha256(
-        token.encode("utf-8")
-    ).hexdigest()
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()

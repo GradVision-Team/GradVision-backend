@@ -19,7 +19,9 @@ def collection_url(user_id):
 
 def create_application(client, user, program_id):
     response = client.post(
-        collection_url(user.user_id), headers=user.headers, json={"program_id": program_id}
+        collection_url(user.user_id),
+        headers=user.headers,
+        json={"program_id": program_id},
     )
     assert response.status_code == 201, response.text
     return response.json()["application"]
@@ -28,7 +30,9 @@ def create_application(client, user, program_id):
 class TestCreateApplication:
     def test_creates_with_defaults(self, client, user, program_id):
         response = client.post(
-            collection_url(user.user_id), headers=user.headers, json={"program_id": program_id}
+            collection_url(user.user_id),
+            headers=user.headers,
+            json={"program_id": program_id},
         )
 
         assert response.status_code == 201
@@ -55,7 +59,9 @@ class TestCreateApplication:
         create_application(client, user, program_id)
 
         response = client.post(
-            collection_url(user.user_id), headers=user.headers, json={"program_id": program_id}
+            collection_url(user.user_id),
+            headers=user.headers,
+            json={"program_id": program_id},
         )
 
         assert response.status_code == 400
@@ -84,7 +90,9 @@ class TestCreateApplication:
 
     @pytest.mark.parametrize("body", [{}, {"program_id": "abc"}])
     def test_invalid_body(self, client, user, body):
-        response = client.post(collection_url(user.user_id), headers=user.headers, json=body)
+        response = client.post(
+            collection_url(user.user_id), headers=user.headers, json=body
+        )
 
         assert response.status_code == 422
 
@@ -97,9 +105,12 @@ class TestCreateApplication:
 
         assert response.status_code == 403
         assert response.json() == NOT_YOUR_APPLICATIONS
-        assert client.get(
-            collection_url(other_user.user_id), headers=other_user.headers
-        ).json() == []
+        assert (
+            client.get(
+                collection_url(other_user.user_id), headers=other_user.headers
+            ).json()
+            == []
+        )
 
 
 class TestListApplications:
@@ -147,7 +158,9 @@ class TestUpdateApplication:
 
         assert response.status_code == 200
         assert response.json() == {"success": True}
-        updated = client.get(collection_url(user.user_id), headers=user.headers).json()[0]
+        updated = client.get(collection_url(user.user_id), headers=user.headers).json()[
+            0
+        ]
         assert updated["status"] == "in progress"
         assert updated["transcripts_done"] is True
         assert updated["notes"] == "Email the department."
@@ -190,7 +203,9 @@ class TestUpdateApplication:
         )
 
         assert response.status_code == 200
-        unchanged = client.get(collection_url(user.user_id), headers=user.headers).json()[0]
+        unchanged = client.get(
+            collection_url(user.user_id), headers=user.headers
+        ).json()[0]
         assert unchanged["status"] == "not started"
 
     def test_unknown_application(self, client, user):
@@ -241,7 +256,9 @@ class TestUpdateApplication:
         assert response.status_code == 422
         assert response.json()["success"] is False
         assert f"{field} cannot be null" in response.json()["error"]
-        unchanged = client.get(collection_url(user.user_id), headers=user.headers).json()[0]
+        unchanged = client.get(
+            collection_url(user.user_id), headers=user.headers
+        ).json()[0]
         assert unchanged[field] == application[field]
 
     def test_notes_can_be_cleared_with_null(self, client, user, program_id):
@@ -252,7 +269,9 @@ class TestUpdateApplication:
         response = client.patch(url, headers=user.headers, json={"notes": None})
 
         assert response.status_code == 200
-        cleared = client.get(collection_url(user.user_id), headers=user.headers).json()[0]
+        cleared = client.get(collection_url(user.user_id), headers=user.headers).json()[
+            0
+        ]
         assert cleared["notes"] is None
 
 
@@ -278,7 +297,9 @@ class TestStatementUrl:
 
         assert response.status_code == 200
         assert response.json() == {"success": True}
-        listed = client.get(collection_url(user.user_id), headers=user.headers).json()[0]
+        listed = client.get(collection_url(user.user_id), headers=user.headers).json()[
+            0
+        ]
         assert listed["statement_url"] == DOC_URL
         # adding a link is separate from ticking the checklist item
         assert listed["statement_done"] is False
@@ -292,7 +313,9 @@ class TestStatementUrl:
             json={"statement_url": f"  {DOC_URL}\n"},
         )
 
-        listed = client.get(collection_url(user.user_id), headers=user.headers).json()[0]
+        listed = client.get(collection_url(user.user_id), headers=user.headers).json()[
+            0
+        ]
         assert listed["statement_url"] == DOC_URL
 
     def test_other_updates_leave_the_link_alone(self, client, user, program_id):
@@ -300,9 +323,13 @@ class TestStatementUrl:
         url = f"/api/applications/{application['application_id']}"
         client.patch(url, headers=user.headers, json={"statement_url": DOC_URL})
 
-        client.patch(url, headers=user.headers, json={"statement_done": True, "notes": "x"})
+        client.patch(
+            url, headers=user.headers, json={"statement_done": True, "notes": "x"}
+        )
 
-        listed = client.get(collection_url(user.user_id), headers=user.headers).json()[0]
+        listed = client.get(collection_url(user.user_id), headers=user.headers).json()[
+            0
+        ]
         assert listed["statement_url"] == DOC_URL
         assert listed["statement_done"] is True
 
@@ -314,7 +341,9 @@ class TestStatementUrl:
         response = client.patch(url, headers=user.headers, json={"statement_url": None})
 
         assert response.status_code == 200
-        cleared = client.get(collection_url(user.user_id), headers=user.headers).json()[0]
+        cleared = client.get(collection_url(user.user_id), headers=user.headers).json()[
+            0
+        ]
         assert cleared["statement_url"] is None
 
     # verifying the url validator works for bad inputs (see validate_statement_url in schemas/applications.py)
@@ -340,24 +369,32 @@ class TestStatementUrl:
         url = f"/api/applications/{application['application_id']}"
         client.patch(url, headers=user.headers, json={"statement_url": DOC_URL})
 
-        response = client.patch(url, headers=user.headers, json={"statement_url": bad_value})
+        response = client.patch(
+            url, headers=user.headers, json={"statement_url": bad_value}
+        )
 
         assert response.status_code == 422
         assert response.json()["success"] is False
         assert "statement_url" in response.json()["error"]
         # the previously saved link survives a rejected update
-        listed = client.get(collection_url(user.user_id), headers=user.headers).json()[0]
+        listed = client.get(collection_url(user.user_id), headers=user.headers).json()[
+            0
+        ]
         assert listed["statement_url"] == DOC_URL
 
     def test_cannot_set_on_another_users_application(
         self, client, user, other_user, program_id
     ):
-        application = create_application(client, other_user, program_id) # create application for other user
+        application = create_application(
+            client, other_user, program_id
+        )  # create application for other user
 
-        response = client.patch( # then attempt to patch that application with "user" info
-            f"/api/applications/{application['application_id']}",
-            headers=user.headers,
-            json={"statement_url": DOC_URL},
+        response = (
+            client.patch(  # then attempt to patch that application with "user" info
+                f"/api/applications/{application['application_id']}",
+                headers=user.headers,
+                json={"statement_url": DOC_URL},
+            )
         )
 
         assert response.status_code == 403
@@ -378,7 +415,9 @@ class TestDeleteApplication:
 
         assert response.status_code == 200
         assert response.json() == {"success": True}
-        assert client.get(collection_url(user.user_id), headers=user.headers).json() == []
+        assert (
+            client.get(collection_url(user.user_id), headers=user.headers).json() == []
+        )
 
     def test_can_reapply_after_deleting(self, client, user, program_id):
         application = create_application(client, user, program_id)
@@ -396,7 +435,10 @@ class TestDeleteApplication:
         client.post(
             f"/api/users/{user.user_id}/tasks/",
             headers=user.headers,
-            json={"title": "Write statement", "application_id": application["application_id"]},
+            json={
+                "title": "Write statement",
+                "application_id": application["application_id"],
+            },
         )
         client.post(
             f"/api/users/{user.user_id}/tasks/",
@@ -408,7 +450,9 @@ class TestDeleteApplication:
             f"/api/applications/{application['application_id']}", headers=user.headers
         )
 
-        tasks = client.get(f"/api/users/{user.user_id}/tasks/", headers=user.headers).json()
+        tasks = client.get(
+            f"/api/users/{user.user_id}/tasks/", headers=user.headers
+        ).json()
         # assert that the only task under this user is the unrelated one (others should have been deleted with the application)
         assert [t["title"] for t in tasks] == ["Unrelated task"]
 
@@ -429,6 +473,11 @@ class TestDeleteApplication:
 
         assert response.status_code == 403
         assert response.json() == NOT_YOUR_APPLICATIONS
-        assert len(
-            client.get(collection_url(other_user.user_id), headers=other_user.headers).json()
-        ) == 1
+        assert (
+            len(
+                client.get(
+                    collection_url(other_user.user_id), headers=other_user.headers
+                ).json()
+            )
+            == 1
+        )

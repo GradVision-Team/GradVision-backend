@@ -25,7 +25,10 @@ class TestSearchUniversities:
             ({"location": "california"}, ["Valley University"]),
             ({"search": "tech"}, ["Tech Institute"]),
             ({"program_fields": "Biology"}, ["Valley University"]),
-            ({"program_fields": ["Biology", "Computer Science"]}, ["Tech Institute", "Valley University"]),
+            (
+                {"program_fields": ["Biology", "Computer Science"]},
+                ["Tech Institute", "Valley University"],
+            ),
             ({"search": "tech", "location": "california"}, []),
             ({"search": "zzz"}, []),
         ],
@@ -46,19 +49,25 @@ class TestSearchUniversities:
         assert [u["university_name"] for u in second] == ["Valley University"]
 
     def test_non_numeric_limit_is_rejected(self, client):
-        assert client.get("/api/search/universities", params={"limit": "x"}).status_code == 422
+        assert (
+            client.get("/api/search/universities", params={"limit": "x"}).status_code
+            == 422
+        )
 
     @pytest.mark.parametrize(
         "params", [{"limit": 0}, {"limit": 101}, {"limit": -5}, {"offset": -1}]
     )
-    def test_out_of_range_pagination_is_rejected_like_the_list_endpoint(self, client, params):
+    def test_out_of_range_pagination_is_rejected_like_the_list_endpoint(
+        self, client, params
+    ):
         response = client.get("/api/search/universities", params=params)
 
         assert response.status_code == 422
         assert response.json()["success"] is False
 
     @pytest.mark.parametrize(
-        "params", [{"limit": 1}, {"limit": 100}, {"offset": 0}, {"limit": 100, "offset": 50}]
+        "params",
+        [{"limit": 1}, {"limit": 100}, {"offset": 0}, {"limit": 100, "offset": 50}],
     )
     def test_boundary_pagination_values_are_accepted(self, client, params):
         assert client.get("/api/search/universities", params=params).status_code == 200
@@ -68,7 +77,9 @@ class TestSearchProfessors:
     def test_returns_professors_at_the_university(self, client, seeded_catalog):
         university_id = seeded_catalog["mit"].university_id
 
-        response = client.get("/api/search/professors", params={"university_id": university_id})
+        response = client.get(
+            "/api/search/professors", params={"university_id": university_id}
+        )
 
         assert response.status_code == 200
         assert response.json() == [
@@ -88,9 +99,14 @@ class TestSearchProfessors:
         )
         db_session.commit()
 
-        response = client.get("/api/search/professors", params={"university_id": university_id})
+        response = client.get(
+            "/api/search/professors", params={"university_id": university_id}
+        )
 
-        assert [p["name"] for p in response.json()] == ["Dr. Aaron First", "Dr. Ada Example"]
+        assert [p["name"] for p in response.json()] == [
+            "Dr. Aaron First",
+            "Dr. Ada Example",
+        ]
 
     def test_only_that_universitys_professors(self, client, seeded_catalog):
         response = client.get(
@@ -102,7 +118,9 @@ class TestSearchProfessors:
         assert response.json() == []
 
     def test_unknown_university_returns_empty_list(self, client, seeded_catalog):
-        response = client.get("/api/search/professors", params={"university_id": 999999})
+        response = client.get(
+            "/api/search/professors", params={"university_id": 999999}
+        )
 
         assert response.status_code == 200
         assert response.json() == []

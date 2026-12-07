@@ -8,7 +8,9 @@ import os
 
 # These must be set BEFORE any `app` import: security.py reads JWT_SECRET_KEY at
 # import time, and database.py builds its engine from DATABASE_URL at import time.
-os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-for-gradvision-tests-0123456789")
+os.environ.setdefault(
+    "JWT_SECRET_KEY", "test-secret-key-for-gradvision-tests-0123456789"
+)
 os.environ["DATABASE_URL"] = "sqlite://"  # mock DB, doesn't point at gradvision.db
 from dataclasses import dataclass  # noqa: E402
 from datetime import date  # noqa: E402
@@ -166,7 +168,9 @@ def seeded_catalog(db_session):
     Returns a dict of the created rows so tests can refer to real ids.
     """
     mit = models.University(university_name="Tech Institute", location="Massachusetts")
-    stanford = models.University(university_name="Valley University", location="California")
+    stanford = models.University(
+        university_name="Valley University", location="California"
+    )
     db_session.add_all([mit, stanford])
     db_session.flush()
 

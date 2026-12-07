@@ -32,7 +32,11 @@ entrypoint = "app.main:app"
 pythonpath = ["src"]
 testpaths = ["tests"]
 
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
 [dependency-groups]
 dev = [
+    "pre-commit>=4.7.0",
     "pytest>=9.1.1",
 ]

@@ -100,7 +100,11 @@ UNIVERSITIES = [
             ),
         ],
         [
-            ("Dr. Maria Santos", "Computer Science", ["machine learning", "computer vision"]),
+            (
+                "Dr. Maria Santos",
+                "Computer Science",
+                ["machine learning", "computer vision"],
+            ),
             (
                 "Dr. Wei Chen",
                 "Computer Science",
@@ -230,7 +234,11 @@ UNIVERSITIES = [
             ),
         ],
         [
-            ("Dr. Sofia Alvarez", "Statistics", ["causal inference", "machine learning"]),
+            (
+                "Dr. Sofia Alvarez",
+                "Statistics",
+                ["causal inference", "machine learning"],
+            ),
         ],
     ),
     ("Pacific Coast College", "Eugene, OR", [], []),
@@ -405,7 +413,16 @@ def seed_catalog(db: Session) -> None:
 
         objects.append(university)
 
-    for title, authors, topics, abstract, published, openalex_id, link, prof_names in PAPERS:
+    for (
+        title,
+        authors,
+        topics,
+        abstract,
+        published,
+        openalex_id,
+        link,
+        prof_names,
+    ) in PAPERS:
         paper = Paper(
             title=title,
             authors=authors,
@@ -415,9 +432,7 @@ def seed_catalog(db: Session) -> None:
             external_id_openalex=openalex_id,
             link=link,
         )
-        paper.professors = [
-            ProfessorPaper(professor=professors[n]) for n in prof_names
-        ]
+        paper.professors = [ProfessorPaper(professor=professors[n]) for n in prof_names]
         objects.append(paper)
 
     db.add_all(objects)

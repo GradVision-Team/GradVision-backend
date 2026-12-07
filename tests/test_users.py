@@ -59,7 +59,9 @@ class TestSignup:
         assert stored.hashed_password.startswith("$2")  # bcrypt
 
     def test_saves_past_education(self, client):
-        response = client.post("/api/users", json=signup_payload(past_education=[EDUCATION]))
+        response = client.post(
+            "/api/users", json=signup_payload(past_education=[EDUCATION])
+        )
 
         assert response.status_code == 201
         education = response.json()["user"]["past_education"]
@@ -73,7 +75,10 @@ class TestSignup:
         response = client.post("/api/users", json=signup_payload(first_name="Other"))
 
         assert response.status_code == 400
-        assert response.json() == {"success": False, "error": "Email is already registered"}
+        assert response.json() == {
+            "success": False,
+            "error": "Email is already registered",
+        }
 
     @pytest.mark.parametrize(
         "missing_field", ["first_name", "last_name", "email", "password"]
@@ -162,7 +167,10 @@ class TestUpdateUser:
         )
 
         assert response.status_code == 400
-        assert response.json() == {"success": False, "error": "Email is already registered"}
+        assert response.json() == {
+            "success": False,
+            "error": "Email is already registered",
+        }
 
     def test_resending_own_email_is_not_a_conflict(self, client, user):
         response = client.patch(
@@ -275,10 +283,14 @@ class TestUpdateUser:
         url = f"/api/users/{user.user_id}"
         client.patch(url, headers=user.headers, json={"personal_statement": "Hello"})
 
-        response = client.patch(url, headers=user.headers, json={"personal_statement": None})
+        response = client.patch(
+            url, headers=user.headers, json={"personal_statement": None}
+        )
 
         assert response.status_code == 200
-        assert client.get(url, headers=user.headers).json()["personal_statement"] is None
+        assert (
+            client.get(url, headers=user.headers).json()["personal_statement"] is None
+        )
 
     def test_null_password_and_past_education_are_ignored(self, client, user):
         url = f"/api/users/{user.user_id}"
@@ -339,7 +351,9 @@ class TestDeleteUser:
         assert db_session.execute(select(SavedProgram)).first() is None
 
     def test_cannot_delete_another_user(self, client, user, other_user):
-        response = client.delete(f"/api/users/{other_user.user_id}", headers=user.headers)
+        response = client.delete(
+            f"/api/users/{other_user.user_id}", headers=user.headers
+        )
 
         assert response.status_code == 403
         assert response.json() == FORBIDDEN_PROFILE
@@ -384,7 +398,9 @@ class TestSavedPrograms:
             }
         ]
 
-    def test_saving_twice_is_ok_and_does_not_duplicate(self, client, user, seeded_catalog):
+    def test_saving_twice_is_ok_and_does_not_duplicate(
+        self, client, user, seeded_catalog
+    ):
         # Saving a program that is already saved just succeeds again, so the
         # Explore page's Save button never shows an error. It must not add a second copy.
         body = {"program_id": seeded_catalog["ai_masters"].program_id}
@@ -413,10 +429,14 @@ class TestSavedPrograms:
     def test_unsave(self, client, user, seeded_catalog):
         program_id = seeded_catalog["ai_masters"].program_id
         client.post(
-            self.url(user.user_id), headers=user.headers, json={"program_id": program_id}
+            self.url(user.user_id),
+            headers=user.headers,
+            json={"program_id": program_id},
         )
 
-        deleted = client.delete(self.url(user.user_id, program_id), headers=user.headers)
+        deleted = client.delete(
+            self.url(user.user_id, program_id), headers=user.headers
+        )
         listed = client.get(self.url(user.user_id), headers=user.headers)
 
         assert deleted.status_code == 200
@@ -425,12 +445,16 @@ class TestSavedPrograms:
     def test_unsaving_something_not_saved(self, client, user, seeded_catalog):
         program_id = seeded_catalog["ai_masters"].program_id
 
-        response = client.delete(self.url(user.user_id, program_id), headers=user.headers)
+        response = client.delete(
+            self.url(user.user_id, program_id), headers=user.headers
+        )
 
         assert response.status_code == 404
         assert response.json() == {"success": False, "error": "Saved program not found"}
 
-    def test_saved_programs_are_per_user(self, client, user, other_user, seeded_catalog):
+    def test_saved_programs_are_per_user(
+        self, client, user, other_user, seeded_catalog
+    ):
         client.post(
             self.url(user.user_id),
             headers=user.headers,
@@ -450,7 +474,9 @@ class TestSavedPrograms:
 
         responses = [
             client.get(self.url(target), headers=headers),
-            client.post(self.url(target), headers=headers, json={"program_id": program_id}),
+            client.post(
+                self.url(target), headers=headers, json={"program_id": program_id}
+            ),
             client.delete(self.url(target, program_id), headers=headers),
         ]
 

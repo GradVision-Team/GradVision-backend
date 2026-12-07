@@ -19,6 +19,7 @@ class UserCreate(BaseModel):
 
 class UserUpdate(PartialUpdate):
     """All fields optional — only send what you want to change."""
+
     # personal_statement is nullable, so it can be cleared with null. password and
     # past_education are left out: the CRUD layer already ignores a null for them.
     non_nullable = frozenset(
@@ -45,6 +46,7 @@ class UserUpdate(PartialUpdate):
 
 class User(BaseModel):
     """What the backend sends back — note there's no password field here."""
+
     model_config = ConfigDict(from_attributes=True)
 
     user_id: int

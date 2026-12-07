@@ -42,13 +42,17 @@ from app.models.models import (  # noqa: E402
 
 def check_tables_exist() -> None:
     existing = set(inspect(engine).get_table_names())
-    missing = [t.__tablename__ for t in TABLES_TO_CLEAR if t.__tablename__ not in existing]
+    missing = [
+        t.__tablename__ for t in TABLES_TO_CLEAR if t.__tablename__ not in existing
+    ]
     if missing:
         sys.exit(f"Missing tables {missing}. Run `uv run alembic upgrade head` first.")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Seed the GradVision database with mock data.")
+    parser = argparse.ArgumentParser(
+        description="Seed the GradVision database with mock data."
+    )
     parser.add_argument(
         "--reset",
         action="store_true",
@@ -72,7 +76,9 @@ def main() -> None:
             reset_catalog(db)
             print("Cleared existing catalog data.")
         elif db.scalar(select(University.university_id).limit(1)) is not None:
-            print("Database already has universities, skipping. Use --reset to wipe and reseed.")
+            print(
+                "Database already has universities, skipping. Use --reset to wipe and reseed."
+            )
             return
 
         seed_catalog(db)

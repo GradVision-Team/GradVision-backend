@@ -35,10 +35,12 @@ async def search_authors(name: str) -> list[dict]:
     async with httpx.AsyncClient(timeout=30) as client:
         response = await client.get(
             f"{OPENALEX_URL}/authors",
-            params=_params({
-                "search": name,
-                "per-page": 10,
-            }),
+            params=_params(
+                {
+                    "search": name,
+                    "per-page": 10,
+                }
+            ),
         )
         response.raise_for_status()
         return response.json().get("results", [])
@@ -50,16 +52,18 @@ async def get_author_works(openalex_author_id: str) -> list[dict]:
     async with httpx.AsyncClient(timeout=30) as client:
         response = await client.get(
             f"{OPENALEX_URL}/works",
-            params=_params({
-                "filter": f"authorships.author.id:{author_id}",
-                "sort": "publication_date:desc",
-                "per-page": 25,
-                "select": (
-                    "id,title,doi,publication_year,publication_date,"
-                    "authorships,topics,abstract_inverted_index,"
-                    "primary_location,open_access,cited_by_count"
-                ),
-            }),
+            params=_params(
+                {
+                    "filter": f"authorships.author.id:{author_id}",
+                    "sort": "publication_date:desc",
+                    "per-page": 25,
+                    "select": (
+                        "id,title,doi,publication_year,publication_date,"
+                        "authorships,topics,abstract_inverted_index,"
+                        "primary_location,open_access,cited_by_count"
+                    ),
+                }
+            ),
         )
         response.raise_for_status()
         return response.json().get("results", [])

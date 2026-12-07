@@ -17,9 +17,7 @@ from ..crud.user import get_user_by_id
 from ..models.models import User as UserModel
 
 
-oauth2_scheme = OAuth2PasswordBearer(
-    tokenUrl="/api/auth/token"
-)
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/token")
 
 
 def get_current_user(
@@ -40,7 +38,7 @@ def get_current_user(
 
         user_id = int(payload["sub"])
 
-    except (InvalidTokenError, KeyError, TypeError, ValueError):
+    except InvalidTokenError, KeyError, TypeError, ValueError:
         raise credentials_exception
 
     user = get_user_by_id(db, user_id)

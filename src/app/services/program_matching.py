@@ -118,7 +118,9 @@ def _token_overlap(a: str, b: str) -> float:
     return len(overlap) / len(union)
 
 
-def _major_fraction(program: Program, education: Iterable[PastEducation] | None) -> float | None:
+def _major_fraction(
+    program: Program, education: Iterable[PastEducation] | None
+) -> float | None:
     majors = [
         normalize(entry.major)
         for entry in (education or [])
@@ -155,8 +157,7 @@ def _career_fraction(
 
     if "research opportunities" in priorities:
         has_research = any(
-            bool(professor.research_interests)
-            for professor in (professors or [])
+            bool(professor.research_interests) for professor in (professors or [])
         )
         scores.append(1.0 if has_research else 0.0)
 

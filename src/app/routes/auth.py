@@ -19,11 +19,13 @@ from ..schemas.token import Token
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
+
 def _refresh_token_error() -> HTTPException:
     return HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Invalid or expired refresh token",
     )
+
 
 def _get_valid_refresh_token(
     db: Session,
@@ -58,9 +60,7 @@ def _get_valid_refresh_token(
     expires_at = stored_token.expires_at
 
     if expires_at.tzinfo is None:
-        expires_at = expires_at.replace(
-            tzinfo=timezone.utc
-        )
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
 
     if expires_at <= datetime.now(timezone.utc):
         raise _refresh_token_error()
@@ -88,9 +88,7 @@ def _login_with_credentials(db: Session, email: str, password: str) -> Token:
 
     access_token = create_access_token(user.user_id)
 
-    refresh_token, jti, expires_at = create_refresh_token(
-        user.user_id
-    )
+    refresh_token, jti, expires_at = create_refresh_token(user.user_id)
 
     auth_crud.save_refresh_token(
         db=db,
@@ -141,9 +139,7 @@ def refresh(
 
     access_token = create_access_token(user.user_id)
 
-    refresh_token, jti, expires_at = create_refresh_token(
-        user.user_id
-    )
+    refresh_token, jti, expires_at = create_refresh_token(user.user_id)
 
     auth_crud.save_refresh_token(
         db=db,

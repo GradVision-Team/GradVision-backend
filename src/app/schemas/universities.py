@@ -9,6 +9,7 @@ from ..schemas.programs import ProgramSummary
 
 class UniversitySummary(BaseModel):
     """List view (/api/universities) — counts only, no nested arrays."""
+
     model_config = ConfigDict(from_attributes=True)
 
     university_id: int
@@ -30,6 +31,7 @@ class ProfessorRead(BaseModel):
 
 class University(BaseModel):
     """Full detail view, including nested programs and professors."""
+
     model_config = ConfigDict(from_attributes=True)
 
     university_id: int
