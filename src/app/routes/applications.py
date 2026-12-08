@@ -57,9 +57,12 @@ def create_application(
 ):
     ensure_current_user(user_id, current_user)
 
-    if application_crud.get_user_program_application(
-        db, current_user.user_id, application_in.program_id
-    ) is not None:
+    if (
+        application_crud.get_user_program_application(
+            db, current_user.user_id, application_in.program_id
+        )
+        is not None
+    ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="You have already added this program to your applications",

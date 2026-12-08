@@ -24,7 +24,16 @@ import enum
 from datetime import datetime, date
 
 from sqlalchemy import (
-    String, Text, Integer, Boolean, Date, DateTime, ForeignKey, JSON, Enum, func,
+    String,
+    Text,
+    Integer,
+    Boolean,
+    Date,
+    DateTime,
+    ForeignKey,
+    JSON,
+    Enum,
+    func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.ext.associationproxy import AssociationProxy, association_proxy
@@ -35,6 +44,7 @@ from ..core.database import Base
 # ---------------------------------------------------------------------------
 # enums
 # ---------------------------------------------------------------------------
+
 
 class DegreeType(str, enum.Enum):
     masters = "Masters"
@@ -53,6 +63,7 @@ class ApplicationStatus(str, enum.Enum):
 # ---------------------------------------------------------------------------
 # User + the things that belong only to a user
 # ---------------------------------------------------------------------------
+
 
 class User(Base):
     __tablename__ = "users"
@@ -116,6 +127,7 @@ class PastEducation(Base):
 # catalog: universities, programs, events, professors, papers
 # ---------------------------------------------------------------------------
 
+
 class University(Base):
     __tablename__ = "universities"
 
@@ -129,9 +141,7 @@ class University(Base):
     openalex_id: Mapped[str | None] = mapped_column(
         String(100), unique=True, index=True, nullable=True
     )
-    website: Mapped[str | None] = mapped_column(
-        String(500), nullable=True
-    )
+    website: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
     # catalog data -> no cascade; restrict by default (no ondelete clause)
     programs: Mapped[list["Program"]] = relationship(back_populates="university")
@@ -148,7 +158,9 @@ class Program(Base):
     degree_type: Mapped[DegreeType] = mapped_column(Enum(DegreeType))
     field: Mapped[str | None] = mapped_column(String(255), nullable=True)
     funding_available: Mapped[bool] = mapped_column(Boolean, default=False)
-    application_requirements: Mapped[list[str] | None] = mapped_column(JSON, default=list)
+    application_requirements: Mapped[list[str] | None] = mapped_column(
+        JSON, default=list
+    )
     application_link: Mapped[str | None] = mapped_column(String(500), nullable=True)
     program_start: Mapped[int | None] = mapped_column(Integer, nullable=True)
     program_end: Mapped[int | None] = mapped_column(Integer, nullable=True)
@@ -156,18 +168,14 @@ class Program(Base):
     price: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     university: Mapped["University"] = relationship(back_populates="programs")
-    university_name: AssociationProxy[str] = association_proxy("university", "university_name")
+    university_name: AssociationProxy[str] = association_proxy(
+        "university", "university_name"
+    )
     events: Mapped[list["Event"]] = relationship(back_populates="program")
 
-    official_url: Mapped[str | None] = mapped_column(
-        String(500), nullable=True
-    )
-    description: Mapped[str | None] = mapped_column(
-        Text, nullable=True
-    )
-    source_updated_at: Mapped[datetime | None] = mapped_column(
-        DateTime, nullable=True
-    )
+    official_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    source_updated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     # reverse side of user-owned join tables -> fine to cascade from here too,
     # but the delete is driven from the User/Application side in practice
@@ -209,9 +217,7 @@ class Professor(Base):
     orcid: Mapped[str | None] = mapped_column(
         String(100), unique=True, index=True, nullable=True
     )
-    profile_url: Mapped[str | None] = mapped_column(
-        String(500), nullable=True
-    )
+    profile_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
 
 class Paper(Base):
@@ -223,18 +229,21 @@ class Paper(Base):
     topics: Mapped[list[str] | None] = mapped_column(JSON, default=list)
     abstract: Mapped[str | None] = mapped_column(Text, nullable=True)
     publication_date: Mapped[date | None] = mapped_column(Date, nullable=True)
-    external_id_openalex: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
+    external_id_openalex: Mapped[str | None] = mapped_column(
+        String(100), nullable=True, index=True
+    )
     link: Mapped[str | None] = mapped_column(String(500), nullable=True)
 
     professors: Mapped[list["ProfessorPaper"]] = relationship(back_populates="paper")
-    professor_ids: AssociationProxy[list[int]] = association_proxy("professors", "professor_id")
+    professor_ids: AssociationProxy[list[int]] = association_proxy(
+        "professors", "professor_id"
+    )
 
     doi: Mapped[str | None] = mapped_column(
         String(255), unique=True, index=True, nullable=True
     )
-    publication_year: Mapped[int | None] = mapped_column(
-        Integer, nullable=True
-    )
+    publication_year: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
 
 class ProfessorPaper(Base):
     """Association object for the Professor <-> Paper many-to-many."""
@@ -254,6 +263,7 @@ class ProfessorPaper(Base):
 # ---------------------------------------------------------------------------
 # user activity: saved programs, applications, tasks
 # ---------------------------------------------------------------------------
+
 
 class SavedProgram(Base):
     """Association object for the User <-> Program many-to-many (bookmarks)."""
@@ -310,7 +320,7 @@ class Application(Base):
     tasks: Mapped[list["Task"]] = relationship(
         back_populates="application", cascade="all, delete-orphan", passive_deletes=True
     )
- 
+
 
 class Task(Base):
     __tablename__ = "tasks"
@@ -331,12 +341,11 @@ class Task(Base):
     user: Mapped["User"] = relationship(back_populates="tasks")
     application: Mapped["Application | None"] = relationship(back_populates="tasks")
 
+
 class RefreshToken(Base):
     __tablename__ = "refresh_tokens"
 
-    refresh_token_id: Mapped[int] = mapped_column(
-        primary_key=True
-    )
+    refresh_token_id: Mapped[int] = mapped_column(primary_key=True)
 
     user_id: Mapped[int] = mapped_column(
         ForeignKey("users.user_id", ondelete="CASCADE"),

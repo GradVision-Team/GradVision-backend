@@ -9,11 +9,15 @@ from ..schemas.papers import Paper
 
 # endpoints: /professors/{id}/papers (papers linked to one professor), /papers (for general search)
 
+
 def get_professor_papers(id: int, db: Session = Depends(get_db)):
     papers = get_papers_by_professor(db, id)
     if papers is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Professor not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Professor not found"
+        )
     return papers
+
 
 def get_papers_search(
     professor_id: int | None = None,
@@ -28,8 +32,18 @@ def get_papers_search(
 
 # function to register the endpoints with the fastAPI app
 def register(app: FastAPI) -> None:
-    app.add_api_route("/api/professors/{id}/papers", get_professor_papers, methods=['GET'],
-                      response_model=list[Paper], tags=["Professors and Papers"])
+    app.add_api_route(
+        "/api/professors/{id}/papers",
+        get_professor_papers,
+        methods=["GET"],
+        response_model=list[Paper],
+        tags=["Professors and Papers"],
+    )
 
-    app.add_api_route("/api/papers", get_papers_search, methods=['GET'],
-                      response_model=list[Paper], tags=["Professors and Papers"])
+    app.add_api_route(
+        "/api/papers",
+        get_papers_search,
+        methods=["GET"],
+        response_model=list[Paper],
+        tags=["Professors and Papers"],
+    )

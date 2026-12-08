@@ -5,7 +5,7 @@ from datetime import date
 from ..crud.user import get_user_by_id as get_user
 from ..models.models import Program, SavedProgram
 
-from ..models.models import DegreeType, Program, University
+from ..models.models import DegreeType, University
 from ..schemas.programs import (
     ProgramSearchProfessor,
     ProgramSearchResult,
@@ -13,6 +13,7 @@ from ..schemas.programs import (
 )
 from ..models.models import User
 from ..services.program_matching import calculate_match_score
+
 
 def get_program(db: Session, program_id: int) -> Program | None:
     """Return one program with its events loaded, or None if it doesn't exist.
@@ -29,29 +30,36 @@ def get_program(db: Session, program_id: int) -> Program | None:
     return db.execute(query).scalar_one_or_none()
 
 
-
-def remove_program(db:Session, program_id: int, user_id: int):
+def remove_program(db: Session, program_id: int, user_id: int):
     user = get_user(db, user_id)
     program = get_program(db, program_id)
 
     if program and user:
-        saved_program = db.query(SavedProgram).filter(SavedProgram.user_id == user_id, SavedProgram.program_id == program_id).first()
+        saved_program = (
+            db.query(SavedProgram)
+            .filter(
+                SavedProgram.user_id == user_id, SavedProgram.program_id == program_id
+            )
+            .first()
+        )
         if saved_program:
             db.delete(saved_program)
             db.commit()
             user.saved_programs.remove(saved_program)
             return saved_program
     return []
-        
 
-def get_saved_programs(db:Session, user_id: int):
+
+def get_saved_programs(db: Session, user_id: int):
     user = get_user(db, user_id)
     if not user:
         return []
     return user.saved_programs
 
+
 def get_program_by_id(db: Session, program_id: int) -> Program | None:
     return get_program(db, program_id)
+
 
 def search_programs(
     db: Session,
@@ -67,8 +75,7 @@ def search_programs(
         .join(Program.university)
         .options(
             selectinload(Program.events),
-            selectinload(Program.university)
-            .selectinload(University.professors),
+            selectinload(Program.university).selectinload(University.professors),
         )
     )
 
@@ -85,22 +92,17 @@ def search_programs(
 
     if location:
         location_filters = [
-            University.location.ilike(f"%{value}%")
-            for value in location
-            if value
+            University.location.ilike(f"%{value}%") for value in location if value
         ]
 
         if location_filters:
             statement = statement.where(or_(*location_filters))
 
     if degree_type:
-        statement = statement.where(
-            Program.degree_type.in_(degree_type)
-        )
-        
+        statement = statement.where(Program.degree_type.in_(degree_type))
+
     statement = (
-        statement
-        .order_by(University.university_name, Program.program_name)
+        statement.order_by(University.university_name, Program.program_name)
         .offset(offset)
         .limit(limit)
     )

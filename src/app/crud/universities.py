@@ -1,9 +1,8 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
-from app.crud.user import get_user_by_id as get_user
-from app.models.models import Professor, Program, University
-from app.schemas.universities import ProfessorRead, UniversitySummary
-from app.schemas.programs import ProgramSummary
+from app.models.models import Professor, Program, University, DegreeType
+from app.schemas.universities import UniversitySummary
+
 
 def list_universities(
     db: Session,
@@ -20,7 +19,6 @@ def list_universities(
       is any of these values (exact match).
     - Results are ordered by name (then id, so pagination is stable).
     """
-
 
     # these are not columns so they need to be calculated via scalar subqueries
     program_count = (
@@ -61,6 +59,7 @@ def list_universities(
     rows = db.execute(stmt).mappings().all()
     return [UniversitySummary(**row) for row in rows]
 
+
 def search_universities(
     db: Session,
     location: str | None = None,
@@ -90,16 +89,7 @@ def get_professors(
     )
 
     return list(db.execute(statement).scalars().all())
-def search_universities(
-    db: Session,
-    location: str | None = None,
-    search: str | None = None,
-    program_fields: list[str] | None = None,
-    limit: int | None = None,
-    offset: int | None = None,
-) -> list[UniversitySummary]:
-    """Search universities for GET /api/search/universities (same filters as the list)."""
-    return list_universities(db, location, search, program_fields, limit, offset)
+
 
 def get_programs_from_university(
     db: Session,
@@ -113,4 +103,6 @@ def get_programs_from_university(
         stmt = stmt.where(Program.field == field)
     if degree_type:
         stmt = stmt.where(Program.degree_type == degree_type)
-    return list(db.execute(stmt.order_by(Program.program_name, Program.program_id)).scalars())
+    return list(
+        db.execute(stmt.order_by(Program.program_name, Program.program_id)).scalars()
+    )

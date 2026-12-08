@@ -73,7 +73,7 @@ def save_program(
         return SuccessResponse()
     saved_programs_crud.save_program(db, id, body.program_id)
     return SuccessResponse()
- 
+
 
 @router.delete(
     "/{id}/saved-programs/{program_id}",
@@ -96,7 +96,8 @@ def unsave_program(
         )
     saved_programs_crud.delete_saved_program(db, saved)
     return SuccessResponse()
-  
+
+
 @router.post("", response_model=UserCreateResponse, status_code=status.HTTP_201_CREATED)
 def create_user(
     user_in: UserCreate,
@@ -150,8 +151,8 @@ def update_user(
             )
     user_crud.update_user(db, user, user_in)
     return SuccessResponse()
-  
-  
+
+
 @router.delete("/{id}", response_model=SuccessResponse)
 def delete_user(
     id: int,

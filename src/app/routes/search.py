@@ -10,10 +10,6 @@ from app.schemas.universities import (
     ProfessorRead,
     UniversitySummary,
 )
-from app.crud.universities import (
-    get_professors,
-    search_universities,
-)
 
 from app.crud.programs import search_programs as search_programs_crud
 from app.models.models import DegreeType
@@ -22,6 +18,7 @@ from app.api.deps import get_current_user
 from app.models.models import User as UserModel
 
 router = APIRouter(prefix="/search", tags=["Search"])
+
 
 @router.get(
     "/universities",
@@ -57,6 +54,7 @@ def get_professors_endpoint(
         db=db,
         university_id=university_id,
     )
+
 
 @router.get(
     "/programs",

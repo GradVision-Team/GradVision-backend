@@ -15,7 +15,9 @@ def get_user_tasks(db: Session, user_id: int) -> list[TaskModel]:
         db.execute(
             select(TaskModel)
             .where(TaskModel.user_id == user_id)
-            .order_by(TaskModel.due_date.is_(None), TaskModel.due_date, TaskModel.task_id)
+            .order_by(
+                TaskModel.due_date.is_(None), TaskModel.due_date, TaskModel.task_id
+            )
         ).scalars()
     )
 
@@ -53,8 +55,12 @@ def delete_task(db: Session, task: TaskModel) -> None:
 
 def get_user_calendar(db: Session, user_id: int) -> list[EventModel]:
     """Events for every program the user has applied to or saved."""
-    applied = select(ApplicationModel.program_id).where(ApplicationModel.user_id == user_id)
-    saved = select(SavedProgramModel.program_id).where(SavedProgramModel.user_id == user_id)
+    applied = select(ApplicationModel.program_id).where(
+        ApplicationModel.user_id == user_id
+    )
+    saved = select(SavedProgramModel.program_id).where(
+        SavedProgramModel.user_id == user_id
+    )
     return list(
         db.execute(
             select(EventModel)

@@ -22,7 +22,9 @@ def tasks_url(user_id):
 
 def create_task(client, user, **fields):
     response = client.post(
-        tasks_url(user.user_id), headers=user.headers, json={"title": "A task", **fields}
+        tasks_url(user.user_id),
+        headers=user.headers,
+        json={"title": "A task", **fields},
     )
     assert response.status_code == 201, response.text
     return response.json()["task"]
@@ -112,7 +114,10 @@ class TestCreateTask:
 
         assert response.status_code == 403
         assert response.json() == NOT_YOUR_TASKS
-        assert client.get(tasks_url(other_user.user_id), headers=other_user.headers).json() == []
+        assert (
+            client.get(tasks_url(other_user.user_id), headers=other_user.headers).json()
+            == []
+        )
 
 
 class TestListTasks:
@@ -153,7 +158,11 @@ class TestUpdateTask:
         response = client.patch(
             f"/api/tasks/{task['task_id']}",
             headers=user.headers,
-            json={"title": "New title", "completed": True, "due_date": "2027-03-01T09:30:00"},
+            json={
+                "title": "New title",
+                "completed": True,
+                "due_date": "2027-03-01T09:30:00",
+            },
         )
 
         assert response.status_code == 200
@@ -164,10 +173,14 @@ class TestUpdateTask:
         assert updated["due_date"] == "2027-03-01T09:30:00"
 
     def test_partial_update_leaves_other_fields(self, client, user):
-        task = create_task(client, user, title="Keep me", due_date="2027-03-01T09:30:00")
+        task = create_task(
+            client, user, title="Keep me", due_date="2027-03-01T09:30:00"
+        )
 
         client.patch(
-            f"/api/tasks/{task['task_id']}", headers=user.headers, json={"completed": True}
+            f"/api/tasks/{task['task_id']}",
+            headers=user.headers,
+            json={"completed": True},
         )
 
         updated = client.get(tasks_url(user.user_id), headers=user.headers).json()[0]
@@ -178,7 +191,9 @@ class TestUpdateTask:
         task = create_task(client, user, due_date="2027-03-01T09:30:00")
 
         client.patch(
-            f"/api/tasks/{task['task_id']}", headers=user.headers, json={"due_date": None}
+            f"/api/tasks/{task['task_id']}",
+            headers=user.headers,
+            json={"due_date": None},
         )
 
         updated = client.get(tasks_url(user.user_id), headers=user.headers).json()[0]
@@ -205,7 +220,10 @@ class TestUpdateTask:
         mine = client.get(tasks_url(user.user_id), headers=user.headers).json()
         assert [t["task_id"] for t in mine] == [task["task_id"]]
         assert mine[0]["application_id"] is None
-        assert client.get(tasks_url(other_user.user_id), headers=other_user.headers).json() == []
+        assert (
+            client.get(tasks_url(other_user.user_id), headers=other_user.headers).json()
+            == []
+        )
 
     def test_unknown_task(self, client, user):
         response = client.patch(
@@ -219,12 +237,16 @@ class TestUpdateTask:
         task = create_task(client, other_user, title="Theirs")
 
         response = client.patch(
-            f"/api/tasks/{task['task_id']}", headers=user.headers, json={"title": "Hijacked"}
+            f"/api/tasks/{task['task_id']}",
+            headers=user.headers,
+            json={"title": "Hijacked"},
         )
 
         assert response.status_code == 403
         assert response.json() == NOT_YOUR_TASK
-        unchanged = client.get(tasks_url(other_user.user_id), headers=other_user.headers).json()
+        unchanged = client.get(
+            tasks_url(other_user.user_id), headers=other_user.headers
+        ).json()
         assert unchanged[0]["title"] == "Theirs"
 
     @pytest.mark.parametrize("field", ["title", "completed"])
@@ -268,7 +290,14 @@ class TestDeleteTask:
 
         assert response.status_code == 403
         assert response.json() == NOT_YOUR_TASK
-        assert len(client.get(tasks_url(other_user.user_id), headers=other_user.headers).json()) == 1
+        assert (
+            len(
+                client.get(
+                    tasks_url(other_user.user_id), headers=other_user.headers
+                ).json()
+            )
+            == 1
+        )
 
 
 class TestCalendar:
@@ -297,7 +326,9 @@ class TestCalendar:
         )
         db_session.commit()
 
-    def test_empty_with_no_applications_or_saved_programs(self, client, user, extra_events):
+    def test_empty_with_no_applications_or_saved_programs(
+        self, client, user, extra_events
+    ):
         response = client.get(self.url(user.user_id), headers=user.headers)
 
         assert response.status_code == 200
@@ -318,7 +349,10 @@ class TestCalendar:
         assert response.status_code == 200
         events = response.json()
         # Bio is neither applied to nor saved, so it is excluded.
-        assert [e["label"] for e in events] == ["CS PhD deadline", "AI Masters deadline"]
+        assert [e["label"] for e in events] == [
+            "CS PhD deadline",
+            "AI Masters deadline",
+        ]
         assert events[0]["event_date"] == "2026-12-01"
         assert events[0]["program_id"] == seeded_catalog["cs_phd"].program_id
 

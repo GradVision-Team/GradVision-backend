@@ -21,13 +21,19 @@ def get_saved_program(
 
 
 def list_saved_programs(db: Session, user_id: int) -> list[ProgramModel]:
-    rows = db.execute(
-        select(SavedProgramModel)
-        .where(SavedProgramModel.user_id == user_id)
-        .options(
-            selectinload(SavedProgramModel.program).selectinload(ProgramModel.university),
+    rows = (
+        db.execute(
+            select(SavedProgramModel)
+            .where(SavedProgramModel.user_id == user_id)
+            .options(
+                selectinload(SavedProgramModel.program).selectinload(
+                    ProgramModel.university
+                ),
+            )
         )
-    ).scalars().all()
+        .scalars()
+        .all()
+    )
     return [row.program for row in rows]
 
 

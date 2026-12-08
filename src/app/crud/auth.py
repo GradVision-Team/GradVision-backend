@@ -4,12 +4,11 @@ from datetime import datetime, timezone
 
 from ..models.models import User, RefreshToken
 from ..core.security import verify_password
-from ..core.security import (hash_refresh_token, verify_password)
+from ..core.security import hash_refresh_token
+
 
 def auth_login(db: Session, email: str, password: str) -> User | None:
-    user = db.execute(
-        select(User).where(User.email == email)
-    ).scalar_one_or_none()
+    user = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
 
     if user is None or not verify_password(
         password,
@@ -19,14 +18,17 @@ def auth_login(db: Session, email: str, password: str) -> User | None:
 
     return user
 
-def auth_logout(db:Session, user_id: int) -> bool:
+
+def auth_logout(db: Session, user_id: int) -> bool:
 
     return True
 
-def auth_refresh(db:Session, user_id: int):
+
+def auth_refresh(db: Session, user_id: int):
     statement = select(User).where(User.user_id == user_id)
 
     return db.execute(statement).scalar_one_or_none()
+
 
 def save_refresh_token(
     db: Session,
@@ -56,9 +58,7 @@ def get_refresh_token(
     token_hash = hash_refresh_token(token)
 
     return db.execute(
-        select(RefreshToken).where(
-            RefreshToken.token_hash == token_hash
-        )
+        select(RefreshToken).where(RefreshToken.token_hash == token_hash)
     ).scalar_one_or_none()
 
 

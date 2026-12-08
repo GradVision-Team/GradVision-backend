@@ -21,12 +21,17 @@ class TestListUniversities:
         assert response.status_code == 200
         assert response.json() == []
 
-    def test_returns_summaries_with_counts_ordered_by_name(self, client, seeded_catalog):
+    def test_returns_summaries_with_counts_ordered_by_name(
+        self, client, seeded_catalog
+    ):
         response = client.get("/api/universities")
 
         assert response.status_code == 200
         body = response.json()
-        assert [u["university_name"] for u in body] == ["Tech Institute", "Valley University"]
+        assert [u["university_name"] for u in body] == [
+            "Tech Institute",
+            "Valley University",
+        ]
         assert body[0] == {
             "university_id": seeded_catalog["mit"].university_id,
             "university_name": "Tech Institute",
@@ -60,8 +65,12 @@ class TestListUniversities:
 
     def test_pagination(self, client, seeded_catalog):
         first = client.get("/api/universities", params={"limit": 1, "offset": 0}).json()
-        second = client.get("/api/universities", params={"limit": 1, "offset": 1}).json()
-        past_end = client.get("/api/universities", params={"limit": 1, "offset": 5}).json()
+        second = client.get(
+            "/api/universities", params={"limit": 1, "offset": 1}
+        ).json()
+        past_end = client.get(
+            "/api/universities", params={"limit": 1, "offset": 5}
+        ).json()
 
         assert [u["university_name"] for u in first] == ["Tech Institute"]
         assert [u["university_name"] for u in second] == ["Valley University"]
@@ -139,13 +148,18 @@ class TestPapers:
             ({"year_published": 1999}, []),
             ({"query": "deep"}, ["Learning More Things"]),  # matches the topics list
             ({"query": "LEARNING"}, ["Learning More Things", "Learning Things"]),
-            ({"query": "learning more"}, ["Learning More Things"]),  # every keyword must match
+            (
+                {"query": "learning more"},
+                ["Learning More Things"],
+            ),  # every keyword must match
             ({"query": "learning nonexistent"}, []),
             ({"limit": 1}, ["Learning More Things"]),
             ({"limit": 1, "offset": 1}, ["Learning Things"]),
         ],
     )
-    def test_filters_and_pagination(self, client, seeded_catalog, params, expected_titles):
+    def test_filters_and_pagination(
+        self, client, seeded_catalog, params, expected_titles
+    ):
         response = client.get("/api/papers", params=params)
 
         assert response.status_code == 200
@@ -154,8 +168,12 @@ class TestPapers:
     def test_filter_by_professor(self, client, seeded_catalog):
         professor_id = seeded_catalog["professor"].professor_id
 
-        matching = client.get("/api/papers", params={"professor_id": professor_id}).json()
-        other = client.get("/api/papers", params={"professor_id": professor_id + 100}).json()
+        matching = client.get(
+            "/api/papers", params={"professor_id": professor_id}
+        ).json()
+        other = client.get(
+            "/api/papers", params={"professor_id": professor_id + 100}
+        ).json()
 
         assert len(matching) == 2
         assert other == []

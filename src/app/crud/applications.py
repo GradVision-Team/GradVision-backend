@@ -1,7 +1,8 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import select
-from app.models.models import Application as ApplicationModel, Program as ProgramModel, Task as TaskModel
+from app.models.models import Application as ApplicationModel, Program as ProgramModel
 from app.schemas.applications import ApplicationUpdate
+
 
 def get_user_applications(
     db: Session,
@@ -9,9 +10,7 @@ def get_user_applications(
 ) -> list[ApplicationModel]:
     return list(
         db.execute(
-            select(ApplicationModel).where(
-                ApplicationModel.user_id == user_id
-            )
+            select(ApplicationModel).where(ApplicationModel.user_id == user_id)
         ).scalars()
     )
 
@@ -25,12 +24,16 @@ def get_user_program_application(
     user_id: int,
     program_id: int,
 ) -> ApplicationModel | None:
-    return db.execute(
-        select(ApplicationModel).where(
-            ApplicationModel.user_id == user_id,
-            ApplicationModel.program_id == program_id,
+    return (
+        db.execute(
+            select(ApplicationModel).where(
+                ApplicationModel.user_id == user_id,
+                ApplicationModel.program_id == program_id,
+            )
         )
-    ).scalars().first()
+        .scalars()
+        .first()
+    )
 
 
 def create_application(
@@ -60,9 +63,7 @@ def update_application(
     application: ApplicationModel,
     application_data: ApplicationUpdate,
 ) -> ApplicationModel:
-    for field, value in application_data.model_dump(
-        exclude_unset=True
-    ).items():
+    for field, value in application_data.model_dump(exclude_unset=True).items():
         setattr(application, field, value)
 
     db.commit()

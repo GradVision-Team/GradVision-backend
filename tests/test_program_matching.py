@@ -78,9 +78,7 @@ class TestResearchInterests:
                 program_name="CS Masters",
                 program_content=[],
             ),
-            _user(
-                research_interests=["Computer Science", "Biomedical Engineering"]
-            ),
+            _user(research_interests=["Computer Science", "Biomedical Engineering"]),
             professors=[],
         )
         # 1 of 2 interests → raw 50, display bump 1.5 → 75

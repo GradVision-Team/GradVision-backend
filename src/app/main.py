@@ -75,13 +75,14 @@ app.add_exception_handler(HTTPException, http_exception_handler)
 app.add_exception_handler(RequestValidationError, validation_exception_handler)
 
 app.include_router(users_routes.router, prefix="/api")
-programs.register(app) # add endpoints relating to programs/universities
-papers.register(app) # add endpoints relating to papers
+programs.register(app)  # add endpoints relating to programs/universities
+papers.register(app)  # add endpoints relating to papers
 
 app.include_router(auth_routes.router, prefix="/api")
 app.include_router(applications_routes.router, prefix="/api")
 app.include_router(tasks_routes.router, prefix="/api")
 app.include_router(search_routes.router, prefix="/api")
+
 
 @app.get("/")
 async def root():

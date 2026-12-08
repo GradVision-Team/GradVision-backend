@@ -53,7 +53,9 @@ class TestLogin:
     def test_tokens_carry_the_user_id_and_correct_type(self, client, user):
         body = login(client, user)
 
-        access = jwt.decode(body["access_token"], JWT_SECRET_KEY, algorithms=[JWT_ALGORITHM])
+        access = jwt.decode(
+            body["access_token"], JWT_SECRET_KEY, algorithms=[JWT_ALGORITHM]
+        )
         refresh_payload = jwt.decode(
             body["refresh_token"], JWT_SECRET_KEY, algorithms=[JWT_ALGORITHM]
         )
@@ -66,7 +68,9 @@ class TestLogin:
     def test_access_token_expires_in_about_30_minutes(self, client, user):
         body = login(client, user)
 
-        payload = jwt.decode(body["access_token"], JWT_SECRET_KEY, algorithms=[JWT_ALGORITHM])
+        payload = jwt.decode(
+            body["access_token"], JWT_SECRET_KEY, algorithms=[JWT_ALGORITHM]
+        )
         lifetime = datetime.fromtimestamp(payload["exp"], timezone.utc) - datetime.now(
             timezone.utc
         )
@@ -172,7 +176,9 @@ class TestRefresh:
 
         assert second.status_code == 200
 
-    def test_rotation_revokes_old_row_and_adds_a_new_one(self, client, db_session, user):
+    def test_rotation_revokes_old_row_and_adds_a_new_one(
+        self, client, db_session, user
+    ):
         refresh(client, user.refresh_token)
 
         db_session.expire_all()
@@ -197,7 +203,12 @@ class TestRefresh:
 
     def test_token_signed_with_the_wrong_key(self, client, user):
         forged = make_jwt(
-            {"sub": str(user.user_id), "jti": "x", "type": "refresh", "exp": in_minutes(60)},
+            {
+                "sub": str(user.user_id),
+                "jti": "x",
+                "type": "refresh",
+                "exp": in_minutes(60),
+            },
             key="a-different-secret-key-that-is-long-enough-123",
         )
 
@@ -206,7 +217,12 @@ class TestRefresh:
     def test_correctly_signed_but_never_issued_token(self, client, user):
         # Valid signature, valid claims -- but it was never stored in the database.
         forged = make_jwt(
-            {"sub": str(user.user_id), "jti": "made-up", "type": "refresh", "exp": in_minutes(60)}
+            {
+                "sub": str(user.user_id),
+                "jti": "made-up",
+                "type": "refresh",
+                "exp": in_minutes(60),
+            }
         )
 
         response = refresh(client, forged)
@@ -216,7 +232,12 @@ class TestRefresh:
 
     def test_jwt_that_is_expired(self, client, user):
         expired = make_jwt(
-            {"sub": str(user.user_id), "jti": "x", "type": "refresh", "exp": in_minutes(-5)}
+            {
+                "sub": str(user.user_id),
+                "jti": "x",
+                "type": "refresh",
+                "exp": in_minutes(-5),
+            }
         )
 
         assert refresh(client, expired).status_code == 401
@@ -328,7 +349,9 @@ class TestAccessTokenValidation:
         assert response.json() == BAD_CREDENTIALS
 
     def test_expired_token(self, client, user):
-        expired = make_jwt({"sub": str(user.user_id), "type": "access", "exp": in_minutes(-1)})
+        expired = make_jwt(
+            {"sub": str(user.user_id), "type": "access", "exp": in_minutes(-1)}
+        )
 
         response = self.call(client, user, expired)
 

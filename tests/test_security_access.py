@@ -71,7 +71,9 @@ def registered_routes() -> set[tuple[str, str]]:
 
 
 def test_every_route_is_classified_as_public_or_protected():
-    assert PROTECTED.isdisjoint(PUBLIC) # ensure no overlap between protected and public routes
+    assert PROTECTED.isdisjoint(
+        PUBLIC
+    )  # ensure no overlap between protected and public routes
     assert registered_routes() | HIDDEN_FROM_SCHEMA == PROTECTED | PUBLIC
 
 
@@ -92,7 +94,10 @@ class TestProtectedRoutes:
         )
 
         assert response.status_code == 401
-        assert response.json() == {"success": False, "error": "Could not validate credentials"}
+        assert response.json() == {
+            "success": False,
+            "error": "Could not validate credentials",
+        }
 
     def test_rejects_a_refresh_token(self, client, user, method, path):
         response = client.request(
@@ -104,14 +109,21 @@ class TestProtectedRoutes:
 
         assert response.status_code == 401
 
+
 @pytest.mark.parametrize(
     "method, path",
     sorted(
         route
         for route in PUBLIC
-        if route not in {("POST", "/api/users"), ("POST", "/api/auth/login"),
-                         ("POST", "/api/auth/token"), ("POST", "/api/auth/refresh"),
-                         ("POST", "/api/auth/logout"), ("GET", "/api/search/professors")}
+        if route
+        not in {
+            ("POST", "/api/users"),
+            ("POST", "/api/auth/login"),
+            ("POST", "/api/auth/token"),
+            ("POST", "/api/auth/refresh"),
+            ("POST", "/api/auth/logout"),
+            ("GET", "/api/search/professors"),
+        }
     ),
 )
 def test_public_get_routes_work_without_a_token(client, method, path):

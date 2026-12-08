@@ -37,7 +37,7 @@ def search_papers(
     query: str | None = None,
     year_published: int | None = None,
     limit: int | None = None,
-    offset: int | None = None
+    offset: int | None = None,
 ) -> list[Paper]:
     """Search papers for GET /papers. Every filter is optional and they combine with AND.
 

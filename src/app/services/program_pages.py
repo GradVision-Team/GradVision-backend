@@ -1,12 +1,9 @@
-from datetime import datetime
 from bs4 import BeautifulSoup
 import httpx
 
 
 async def fetch_page_text(url: str) -> str:
-    headers = {
-        "User-Agent": "GradVision academic catalog crawler"
-    }
+    headers = {"User-Agent": "GradVision academic catalog crawler"}
 
     async with httpx.AsyncClient(
         timeout=30,
