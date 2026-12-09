@@ -236,6 +236,18 @@ class TestResetPassword:
         assert response.status_code == 400
         assert response.json() == BAD_RESET
 
+    def test_token_that_is_not_valid_unicode(self, client):
+        # JSON allows a lone surrogate escape, but it can't be encoded to UTF-8 for
+        # hashing. Sent as raw JSON, since httpx would escape it differently.
+        response = client.post(
+            "/api/auth/reset-password",
+            content=b'{"token": "\\ud800", "new_password": "Brand-new-pass1!"}',
+            headers={"Content-Type": "application/json"},
+        )
+
+        assert response.status_code == 400
+        assert response.json() == BAD_RESET
+
     def test_account_deleted_after_link_was_sent(self, client, user, outbox):
         token = requested_token(client, user, outbox)
         client.delete(f"/api/users/{user.user_id}", headers=user.headers)

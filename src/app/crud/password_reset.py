@@ -58,10 +58,12 @@ def create_reset_token(db: Session, user_id: int) -> str | None:
 
 def get_usable_reset_token(db: Session, raw_token: str) -> PasswordResetToken | None:
     """Return the token if it exists, is unused and hasn't expired."""
+    try:
+        token_hash = hash_token(raw_token)
+    except UnicodeEncodeError:  # e.g. a lone surrogate from JSON: can't be ours
+        return None
     token = db.execute(
-        select(PasswordResetToken).where(
-            PasswordResetToken.token_hash == hash_token(raw_token)
-        )
+        select(PasswordResetToken).where(PasswordResetToken.token_hash == token_hash)
     ).scalar_one_or_none()
 
     if token is None or token.used_at is not None:
