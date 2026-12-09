@@ -1,6 +1,7 @@
 """Password reset: reset token storage, forgot-password and reset-password."""
 
 import hashlib
+import re
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
@@ -22,6 +23,15 @@ def as_utc(value: datetime) -> datetime:
 
 def minutes_ago(minutes: int) -> datetime:
     return datetime.now(timezone.utc) - timedelta(minutes=minutes)
+
+
+def forgot(client, email):
+    return client.post("/api/auth/forgot-password", json={"email": email})
+
+
+def token_from(email) -> str:
+    """The raw token from the reset link in a sent email."""
+    return re.search(r"reset-password\?token=([\w-]+)", email.text).group(1)
 
 
 def token_rows(db_session) -> list[PasswordResetToken]:
@@ -101,3 +111,46 @@ class TestResetTokenStore:
         reset_password(db_session, token, "New-password1!")
 
         assert reset_password(db_session, token, "Other-password2!") is False
+
+
+class TestForgotPassword:
+    def test_known_email_gets_one_reset_link(self, client, user, outbox, monkeypatch):
+        monkeypatch.delenv("FRONTEND_URL", raising=False)
+
+        response = forgot(client, user.email)
+
+        assert response.status_code == 200
+        assert response.json() == {"success": True}
+        [email] = outbox
+        assert email.to == user.email
+        assert email.subject == "Reset your GradVision password"
+        for body in (email.html, email.text):
+            assert "http://localhost:3000/reset-password?token=" in body
+        assert "60 minutes" in email.text
+
+    def test_unknown_email_gets_the_same_response_and_no_email(
+        self, client, user, outbox
+    ):
+        known = forgot(client, user.email)
+        unknown = forgot(client, "nobody@example.com")
+
+        assert unknown.status_code == known.status_code
+        assert unknown.json() == known.json()
+        assert [email.to for email in outbox] == [user.email]
+
+    def test_differently_cased_email_still_returns_success(self, client, user, outbox):
+        response = forgot(client, user.email.upper())
+
+        assert response.status_code == 200
+        assert response.json() == {"success": True}
+        assert outbox == []
+
+    def test_second_request_within_a_minute_sends_nothing(self, client, user, outbox):
+        first = forgot(client, user.email)
+        second = forgot(client, user.email)
+
+        assert (first.status_code, second.status_code) == (200, 200)
+        assert len(outbox) == 1
+
+    def test_invalid_email_is_rejected(self, client):
+        assert forgot(client, "not-an-email").status_code == 422

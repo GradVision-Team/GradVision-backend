@@ -104,6 +104,26 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
+  # sends a reset link to the email if an account uses it. the response is always the same,
+  # so nobody can use this to find out which emails are registered.
+  # asking again within a minute does nothing; a new link cancels the older ones.
+  /api/auth/forgot-password:
+    post:
+      tags: [Auth]
+      summary: Email a password reset link
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/Success'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
   # ---------------- Users ----------------
   # sign up. this is the only users endpoint you can use without being logged in
   /api/users:
@@ -735,6 +755,14 @@ components:
         refresh_token:
           type: string
 
+    ForgotPasswordRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+
     TokenResponse:
       type: object
       properties:
@@ -808,7 +836,7 @@ components:
             (A-Z), one digit (0-9), and one ASCII punctuation character
             such as !, @, #, or _. Whitespace does not satisfy the
             special-character requirement. Must not exceed 72 UTF-8 bytes.
-          example: "GradVision1!
+          example: "GradVision1!"
         past_education:
           type: array
           items:

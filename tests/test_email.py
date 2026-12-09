@@ -245,3 +245,18 @@ class TestOutbox:
         assert (email.to, email.subject) == ("ada@example.com", "Hello Ada")
         assert email.html == "<p>secret-html-body</p>"
         assert email.text == "secret-text-body"
+
+
+class TestSendPasswordResetEmail:
+    def test_template_error_is_logged_not_raised(self, monkeypatch, caplog):
+        def broken_render(template, **context):
+            raise RuntimeError("template missing")
+
+        monkeypatch.setattr(email_service, "render_email", broken_render)
+
+        sent = email_service.send_password_reset_email(
+            "ada@example.com", "https://example.com/reset-password?token=abc", 60
+        )
+
+        assert sent is False
+        assert "password reset" in caplog.text

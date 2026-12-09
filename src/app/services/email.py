@@ -123,3 +123,15 @@ def frontend_url(path: str = "") -> str:
     """Build a link to a frontend page, for use in emails."""
     base = _setting("FRONTEND_URL", DEFAULT_FRONTEND_URL).rstrip("/")
     return f"{base}/{path.lstrip('/')}" if path else base
+
+
+def send_password_reset_email(to: str, reset_url: str, expires_minutes: int) -> bool:
+    """Send a password reset link. Never raises, like send_email."""
+    try:
+        html, text = render_email(
+            "password_reset", reset_url=reset_url, expires_minutes=expires_minutes
+        )
+    except Exception:
+        logger.exception("Could not render the password reset email")
+        return False
+    return send_email(to, "Reset your GradVision password", html, text)
