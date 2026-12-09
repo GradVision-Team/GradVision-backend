@@ -61,9 +61,7 @@ def signup_payload(password):
 
 
 @pytest.mark.parametrize("password, expected_error", INVALID_PASSWORDS)
-def test_signup_rejects_invalid_password(
-    client, db_session, password, expected_error
-):
+def test_signup_rejects_invalid_password(client, db_session, password, expected_error):
     response = client.post(
         "/api/users",
         json=signup_payload(password),

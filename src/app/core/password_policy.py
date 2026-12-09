@@ -24,9 +24,7 @@ def validate_password(password: str) -> str:
         errors.append("at least one special character (such as !, @, #, or _)")
 
     if errors:
-        raise ValueError(
-            "Password must contain " + ", ".join(errors) + "."
-        )
+        raise ValueError("Password must contain " + ", ".join(errors) + ".")
 
     if len(password.encode("utf-8")) > 72:
         raise ValueError("Password must be 72 UTF-8 bytes or fewer.")

@@ -1,9 +1,12 @@
 """User routes: signup, profile get/update/delete, and saved programs."""
 
+import logging
+
 import pytest
 from sqlalchemy import select
 
 from app.models.models import RefreshToken, SavedProgram, User
+from app.services import email as email_service
 
 FORBIDDEN_PROFILE = {
     "success": False,
@@ -97,6 +100,51 @@ class TestSignup:
         response = client.post("/api/users", json=signup_payload(email="not-an-email"))
 
         assert response.status_code == 422
+
+
+class TestWelcomeEmail:
+    def test_new_account_gets_one_welcome_email(self, client, outbox, monkeypatch):
+        monkeypatch.delenv("FRONTEND_URL", raising=False)
+
+        client.post("/api/users", json=signup_payload())
+
+        [email] = outbox
+        assert email.to == "ada@example.com"
+        assert email.subject == "Welcome to GradVision"
+        for body in (email.html, email.text):
+            assert "Ada" in body
+            assert "http://localhost:3000/login" in body
+
+    def test_signup_succeeds_when_sending_fails(
+        self, client, db_session, monkeypatch, caplog
+    ):
+        class BrokenSender:
+            def send(self, to, subject, html, text):
+                raise ConnectionError("mail server down")
+
+        monkeypatch.setattr(email_service, "get_email_sender", BrokenSender)
+
+        response = client.post("/api/users", json=signup_payload())
+
+        assert response.status_code == 201
+        assert db_session.execute(select(User)).scalar_one().email == "ada@example.com"
+        [record] = caplog.records
+        assert record.levelno == logging.ERROR
+        assert "Welcome to GradVision" in record.getMessage()
+
+    def test_duplicate_signup_sends_no_second_email(self, client, outbox):
+        client.post("/api/users", json=signup_payload())
+
+        response = client.post("/api/users", json=signup_payload(first_name="Other"))
+
+        assert response.status_code == 400
+        assert len(outbox) == 1
+
+    def test_invalid_signup_sends_no_email(self, client, outbox):
+        response = client.post("/api/users", json=signup_payload(email="not-an-email"))
+
+        assert response.status_code == 422
+        assert outbox == []
 
 
 class TestGetUser:
