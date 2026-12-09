@@ -27,8 +27,7 @@ from app.core.database import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import models  # noqa: E402
 
-TEST_PASSWORD = "dummy123"
-
+TEST_PASSWORD = "Dummy123!"
 
 @pytest.fixture(autouse=True)
 def fast_bcrypt(monkeypatch):

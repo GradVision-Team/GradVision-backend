@@ -797,6 +797,18 @@ components:
         password:
           type: string
           format: password
+          writeOnly: true
+          minLength: 8
+          allOf:
+            - pattern: '[A-Z]'
+            - pattern: '[0-9]'
+            - pattern: '[\x21-\x2F\x3A-\x40\x5B-\x60\x7B-\x7E]'
+          description: >-
+            Must contain at least 8 characters, one uppercase ASCII letter
+            (A-Z), one digit (0-9), and one ASCII punctuation character
+            such as !, @, #, or _. Whitespace does not satisfy the
+            special-character requirement. Must not exceed 72 UTF-8 bytes.
+          example: "GradVision1!
         past_education:
           type: array
           items:
@@ -817,6 +829,21 @@ components:
         password:
           type: string
           format: password
+          writeOnly: true
+          nullable: true
+          minLength: 8
+          allOf:
+            - pattern: '[A-Z]'
+            - pattern: '[0-9]'
+            - pattern: '[\x21-\x2F\x3A-\x40\x5B-\x60\x7B-\x7E]'
+          description: >-
+            Optional replacement password. Omit this field or send null
+            to leave the current password unchanged. A supplied string
+            must contain at least 8 characters, one uppercase ASCII
+            letter (A-Z), one digit (0-9), and one ASCII punctuation
+            character such as !, @, #, or _. Whitespace does not satisfy
+            the special-character requirement. Must not exceed 72 UTF-8 bytes.
+          example: "UpdatedPassword1!"
         past_education:
           type: array
           items:
