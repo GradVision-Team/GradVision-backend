@@ -104,6 +104,55 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
 
+  # sends a reset link to the email if an account uses it. the response is always the same,
+  # so nobody can use this to find out which emails are registered.
+  # asking again within a minute does nothing; a new link cancels the older ones.
+  /api/auth/forgot-password:
+    post:
+      tags: [Auth]
+      summary: Email a password reset link
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/Success'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  # sets a new password using the token from the reset email link
+  # (FRONTEND_URL/reset-password?token=...). each link works once, for 60 minutes.
+  # on success every refresh token of the user is revoked, so they have to log in again.
+  /api/auth/reset-password:
+    post:
+      tags: [Auth]
+      summary: Set a new password with a reset link token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/Success'
+        '400':
+          description: The reset link is invalid, expired, or already used
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                error: Invalid or expired reset link
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
   # ---------------- Users ----------------
   # sign up. this is the only users endpoint you can use without being logged in
   /api/users:
@@ -735,6 +784,36 @@ components:
         refresh_token:
           type: string
 
+    ForgotPasswordRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+
+    ResetPasswordRequest:
+      type: object
+      required: [token, new_password]
+      properties:
+        token:
+          type: string
+          description: The token from the reset link in the email.
+        new_password:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 8
+          allOf:
+            - pattern: '[A-Z]'
+            - pattern: '[0-9]'
+            - pattern: '[\x21-\x2F\x3A-\x40\x5B-\x60\x7B-\x7E]'
+          description: >-
+            Same rules as sign up: at least 8 characters, one uppercase ASCII
+            letter (A-Z), one digit (0-9), and one ASCII punctuation character
+            such as !, @, #, or _. Must not exceed 72 UTF-8 bytes.
+          example: "NewPassword1!"
+
     TokenResponse:
       type: object
       properties:
@@ -808,7 +887,7 @@ components:
             (A-Z), one digit (0-9), and one ASCII punctuation character
             such as !, @, #, or _. Whitespace does not satisfy the
             special-character requirement. Must not exceed 72 UTF-8 bytes.
-          example: "GradVision1!
+          example: "GradVision1!"
         past_education:
           type: array
           items:

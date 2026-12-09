@@ -149,10 +149,12 @@ Flow:
 3. **Call protected endpoints** with the access token in the `Authorization` header.
 4. **Refresh** — `POST /api/auth/refresh` with `{"refresh_token": ...}` returns a new access token.
 5. **Log out** — `POST /api/auth/logout` with the refresh token revokes it.
+6. **Forgot password** — `POST /api/auth/forgot-password` with `{"email": ...}` always returns `200`. If the account exists, it emails a link to `FRONTEND_URL/reset-password?token=...` that works once, for 60 minutes. Asking again within a minute sends nothing; a new link cancels older ones.
+7. **Reset password** — `POST /api/auth/reset-password` with `{"token": ..., "new_password": ...}` sets the new password and logs the user out everywhere. An invalid, expired or used link returns `400`; a password that breaks the rules returns `422`.
 
 Protected routes under `/api/users/{id}/...` only work for your own user ID. Using another user's ID returns `403 Forbidden`, and a missing/expired token returns `401 Unauthorized`. Errors come back as `{"success": false, "error": "..."}`.
 
-Public routes: sign up, login, refresh, `/api/universities`, `/api/program/{program_id}`, `/api/papers`, `/api/professors/{id}/papers`.
+Public routes: sign up, login, refresh, forgot password, reset password, `/api/universities`, `/api/program/{program_id}`, `/api/papers`, `/api/professors/{id}/papers`.
 
 ## Trying Out the Endpoints
 

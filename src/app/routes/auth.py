@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from jwt.exceptions import InvalidTokenError
@@ -12,10 +12,17 @@ from ..core.security import (
 )
 from ..core.database import get_db
 from ..crud import auth as auth_crud
-from ..crud.user import get_user_by_id
-from ..schemas.auth import LoginRequest, RefreshRequest
+from ..crud import password_reset as password_reset_crud
+from ..crud.user import get_user_by_email, get_user_by_id
+from ..schemas.auth import (
+    ForgotPasswordRequest,
+    LoginRequest,
+    RefreshRequest,
+    ResetPasswordRequest,
+)
 from ..schemas.common import SuccessResponse
 from ..schemas.token import Token
+from ..services.email import frontend_url, send_password_reset_email
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -172,4 +179,45 @@ def logout(
             stored_token,
         )
 
+    return SuccessResponse()
+
+
+@router.post("/forgot-password", response_model=SuccessResponse)
+def forgot_password(
+    body: ForgotPasswordRequest,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+) -> SuccessResponse:
+    """Email a reset link if the account exists.
+
+    The response is the same either way, so it can't be used to find out which
+    emails are registered.
+    """
+    user = get_user_by_email(db, body.email)
+    if user is not None:
+        raw_token = password_reset_crud.create_reset_token(db, user.user_id)
+        if raw_token is not None:  # None: a link was sent less than a minute ago
+            background_tasks.add_task(
+                send_password_reset_email,
+                user.email,
+                frontend_url(f"reset-password?token={raw_token}"),
+                password_reset_crud.RESET_TOKEN_EXPIRE_MINUTES,
+            )
+    return SuccessResponse()
+
+
+@router.post("/reset-password", response_model=SuccessResponse)
+def reset_password(
+    body: ResetPasswordRequest,
+    db: Session = Depends(get_db),
+) -> SuccessResponse:
+    """Set a new password with a token from a reset email, and log out everywhere."""
+    reset_token = password_reset_crud.get_usable_reset_token(db, body.token)
+    if reset_token is None or not password_reset_crud.reset_password(
+        db, reset_token, body.new_password
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired reset link",
+        )
     return SuccessResponse()

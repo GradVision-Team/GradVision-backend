@@ -2,6 +2,7 @@
 
 import os
 import hashlib
+import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
 
@@ -86,5 +87,15 @@ def decode_refresh_token(token: str) -> dict:
     return payload
 
 
-def hash_refresh_token(token: str) -> str:
+def hash_token(token: str) -> str:
+    """SHA-256 hex digest, so tokens can be stored and looked up without keeping them."""
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def hash_refresh_token(token: str) -> str:
+    return hash_token(token)
+
+
+def generate_reset_token() -> str:
+    """A random, URL-safe password reset token."""
+    return secrets.token_urlsafe(32)

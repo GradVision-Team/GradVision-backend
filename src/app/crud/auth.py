@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from sqlalchemy import select
+from sqlalchemy import select, update
 from datetime import datetime, timezone
 
 from ..models.models import User, RefreshToken
@@ -68,3 +68,12 @@ def revoke_refresh_token(
 ) -> None:
     refresh_token.revoked_at = datetime.now(timezone.utc)
     db.commit()
+
+
+def revoke_all_refresh_tokens(db: Session, user_id: int) -> None:
+    """Revoke every active refresh token of a user. The caller commits."""
+    db.execute(
+        update(RefreshToken)
+        .where(RefreshToken.user_id == user_id, RefreshToken.revoked_at.is_(None))
+        .values(revoked_at=datetime.now(timezone.utc))
+    )
