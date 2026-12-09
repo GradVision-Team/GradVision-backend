@@ -85,7 +85,7 @@ Suggested Render settings (repo root; leave Root Directory empty):
 | Start Command | `uv run uvicorn app.main:app --host 0.0.0.0 --port $PORT --app-dir src` |
 | Health Check Path | `/health` |
 
-Set `JWT_SECRET_KEY`, link a Render Postgres database for `DATABASE_URL`, and set `CORS_ORIGINS` to your Vercel frontend origin(s). See [`.env.example`](.env.example).
+Set `JWT_SECRET_KEY`, link a Render Postgres database for `DATABASE_URL`, and set `CORS_ORIGINS` to your Vercel frontend origin(s). To send real email, also set the variables under [Email](#email). See [`.env.example`](.env.example).
 
 ### FastAPI Cloud
 
@@ -102,6 +102,7 @@ Set these environment variables in the FastAPI Cloud dashboard or CLI (`fastapi 
 | `JWT_SECRET_KEY` | **Yes** | Use `--secret` for the CLI |
 | `DATABASE_URL` | Yes in production | Postgres URL, or connect Supabase so Cloud injects it |
 | `CORS_ORIGINS` | Recommended | Comma-separated frontend origin(s) |
+| `EMAIL_BACKEND`, `BREVO_API_KEY`, `EMAIL_FROM`, `FRONTEND_URL` | To send email | See [Email](#email). Use `--secret` for `BREVO_API_KEY` |
 
 After `DATABASE_URL` is available, apply migrations from the repo root (Cloud has no Render-style build step):
 
@@ -110,6 +111,27 @@ uv run alembic upgrade head
 ```
 
 Deploy later with `uv run fastapi deploy` (do not use this until env vars and migrations are ready).
+
+## Email
+
+`send_email(to, subject, html, text)` in `src/app/services/email.py` sends one email. It returns `True` or `False` and never raises: failures are logged.
+
+| Variable | Default | Notes |
+|----------|---------|-------|
+| `EMAIL_BACKEND` | `console` | `console` prints emails to the terminal; `brevo` sends them through [Brevo](https://www.brevo.com) |
+| `BREVO_API_KEY` | none | Required for `brevo`. Keep it secret |
+| `EMAIL_FROM` | none | Required for `brevo`. A sender verified in Brevo, e.g. `GradVision <hello@example.com>` |
+| `FRONTEND_URL` | `http://localhost:3000` | Used for links in emails. `https://gradvision.vercel.app` in production |
+
+> Use `brevo` on any deployed server. With `console`, password reset links would be printed into the server logs.
+
+Check your settings by sending yourself a test email. The app doesn't load `.env` by itself, so pass it with `--env-file`:
+
+```bash
+uv run --env-file .env python scripts/send_test_email.py you@example.com
+```
+
+Templates are in `src/app/templates/email/`, as an `.html` and a `.txt` file per email. Render them with `render_email`.
 
 ## Authentication
 
@@ -194,11 +216,12 @@ Test layout (`tests/`):
 
 | File | Covers |
 |---|---|
-| `conftest.py` | Shared fixtures: `client`, `user`, `other_user`, `make_user`, `seeded_catalog`, `db_session` |
+| `conftest.py` | Shared fixtures: `client`, `user`, `other_user`, `make_user`, `seeded_catalog`, `db_session`, `outbox` (emails sent) |
 | `test_auth.py` | Login, token refresh/rotation, logout, access-token validation |
 | `test_users.py` | Signup, profile get/update/delete, saved programs |
 | `test_applications.py`, `test_tasks.py` | Applications, tasks, calendar, ownership checks |
 | `test_public_catalog.py`, `test_search.py` | Universities, programs, papers, search |
+| `test_email.py` | Email sending, failures, templates |
 | `test_security_access.py` | Every protected route returns 401 without a valid token |
 
 Tests marked `xfail` document known bugs: they assert the *correct* behaviour and are
@@ -216,8 +239,10 @@ src/app/
   models/        SQLAlchemy ORM models
   api/deps.py    get_current_user (JWT validation)
   core/          Database session, JWT/password security, error handlers
+  services/      Outside services (email, OpenAlex, ROR) and program matching
+  templates/     Email templates
 alembic/         Database migrations
-scripts/         seed_db.py (mock data) and db_smoke_test.py
+scripts/         seed_db.py (mock data), db_smoke_test.py and send_test_email.py
 tests/           pytest suite
 docs/            OpenAPI spec and design docs
 ```

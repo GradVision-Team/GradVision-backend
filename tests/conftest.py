@@ -12,6 +12,7 @@ os.environ.setdefault(
     "JWT_SECRET_KEY", "test-secret-key-for-gradvision-tests-0123456789"
 )
 os.environ["DATABASE_URL"] = "sqlite://"  # mock DB, doesn't point at gradvision.db
+os.environ["EMAIL_BACKEND"] = "console"  # tests never send real email
 from dataclasses import dataclass  # noqa: E402
 from datetime import date  # noqa: E402
 from itertools import count  # noqa: E402
@@ -26,6 +27,7 @@ from sqlalchemy.pool import StaticPool  # noqa: E402
 from app.core.database import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import models  # noqa: E402
+from app.services import email as email_service  # noqa: E402
 
 TEST_PASSWORD = "dummy123"
 
@@ -94,6 +96,27 @@ def client(session_factory):
     # which calls create_all on the (unused) module-level engine.
     yield TestClient(app)
     app.dependency_overrides.clear()
+
+
+@dataclass
+class SentEmail:
+    to: str
+    subject: str
+    html: str
+    text: str
+
+
+@pytest.fixture
+def outbox(monkeypatch) -> list[SentEmail]:
+    """Every email the app sends during the test, in order, instead of sending it."""
+    sent: list[SentEmail] = []
+
+    class RecordingSender:
+        def send(self, to: str, subject: str, html: str, text: str) -> None:
+            sent.append(SentEmail(to, subject, html, text))
+
+    monkeypatch.setattr(email_service, "get_email_sender", RecordingSender)
+    return sent
 
 
 @dataclass
