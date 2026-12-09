@@ -35,6 +35,7 @@ PUBLIC = {
     ("POST", "/api/auth/refresh"),
     ("POST", "/api/auth/logout"),
     ("POST", "/api/auth/forgot-password"),
+    ("POST", "/api/auth/reset-password"),
     ("GET", "/api/universities"),
     ("GET", "/api/program/{program_id}"),
     ("GET", "/api/professors/{id}/papers"),
@@ -124,6 +125,7 @@ class TestProtectedRoutes:
             ("POST", "/api/auth/refresh"),
             ("POST", "/api/auth/logout"),
             ("POST", "/api/auth/forgot-password"),
+            ("POST", "/api/auth/reset-password"),
             ("GET", "/api/search/professors"),
         }
     ),

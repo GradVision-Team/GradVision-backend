@@ -4,6 +4,7 @@ import hashlib
 import re
 from datetime import datetime, timedelta, timezone
 
+import pytest
 from sqlalchemy import select
 
 from app.core.security import verify_password
@@ -154,3 +155,107 @@ class TestForgotPassword:
 
     def test_invalid_email_is_rejected(self, client):
         assert forgot(client, "not-an-email").status_code == 422
+
+
+BAD_RESET = {"success": False, "error": "Invalid or expired reset link"}
+NEW_PASSWORD = "Brand-new-pass1!"
+
+
+def reset(client, token, password=NEW_PASSWORD):
+    return client.post(
+        "/api/auth/reset-password", json={"token": token, "new_password": password}
+    )
+
+
+def login(client, email, password):
+    return client.post("/api/auth/login", json={"email": email, "password": password})
+
+
+def requested_token(client, user, outbox) -> str:
+    forgot(client, user.email)
+    return token_from(outbox[-1])
+
+
+class TestResetPassword:
+    def test_new_password_works_and_old_one_does_not(self, client, user, outbox):
+        token = requested_token(client, user, outbox)
+
+        response = reset(client, token)
+
+        assert response.status_code == 200
+        assert response.json() == {"success": True}
+        assert login(client, user.email, NEW_PASSWORD).status_code == 200
+        assert login(client, user.email, user.password).status_code == 401
+
+    def test_logs_out_every_session(self, client, user, outbox):
+        reset(client, requested_token(client, user, outbox))
+
+        response = client.post(
+            "/api/auth/refresh", json={"refresh_token": user.refresh_token}
+        )
+
+        assert response.status_code == 401
+
+    def test_link_works_only_once(self, client, user, outbox):
+        token = requested_token(client, user, outbox)
+        reset(client, token)
+
+        response = reset(client, token, "Another-pass2!")
+
+        assert response.status_code == 400
+        assert response.json() == BAD_RESET
+
+    def test_expired_link(self, client, db_session, user, outbox):
+        token = requested_token(client, user, outbox)
+        [row] = token_rows(db_session)
+        row.expires_at = minutes_ago(1)
+        db_session.commit()
+
+        response = reset(client, token)
+
+        assert response.status_code == 400
+        assert response.json() == BAD_RESET
+        assert login(client, user.email, user.password).status_code == 200
+
+    def test_older_link_stops_working_after_a_new_request(
+        self, client, db_session, user, outbox
+    ):
+        first = requested_token(client, user, outbox)
+        [row] = token_rows(db_session)
+        row.created_at = minutes_ago(2)
+        db_session.commit()
+        second = requested_token(client, user, outbox)
+
+        assert reset(client, first).json() == BAD_RESET
+        assert reset(client, second).status_code == 200
+
+    @pytest.mark.parametrize("token", ["", "not-a-real-token", "x" * 1000])
+    def test_mangled_token(self, client, token):
+        response = reset(client, token)
+
+        assert response.status_code == 400
+        assert response.json() == BAD_RESET
+
+    def test_account_deleted_after_link_was_sent(self, client, user, outbox):
+        token = requested_token(client, user, outbox)
+        client.delete(f"/api/users/{user.user_id}", headers=user.headers)
+
+        response = reset(client, token)
+
+        assert response.status_code == 400
+        assert response.json() == BAD_RESET
+
+    def test_weak_password_is_rejected_and_link_still_works(self, client, user, outbox):
+        token = requested_token(client, user, outbox)
+
+        assert reset(client, token, "short").status_code == 422
+        assert reset(client, token).status_code == 200
+
+    @pytest.mark.parametrize("missing", ["token", "new_password"])
+    def test_missing_field(self, client, missing):
+        body = {"token": "abc", "new_password": NEW_PASSWORD}
+        del body[missing]
+
+        response = client.post("/api/auth/reset-password", json=body)
+
+        assert response.status_code == 422

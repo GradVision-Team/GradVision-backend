@@ -124,6 +124,35 @@ paths:
         '422':
           $ref: '#/components/responses/ValidationError'
 
+  # sets a new password using the token from the reset email link
+  # (FRONTEND_URL/reset-password?token=...). each link works once, for 60 minutes.
+  # on success every refresh token of the user is revoked, so they have to log in again.
+  /api/auth/reset-password:
+    post:
+      tags: [Auth]
+      summary: Set a new password with a reset link token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/Success'
+        '400':
+          description: The reset link is invalid, expired, or already used
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                error: Invalid or expired reset link
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
   # ---------------- Users ----------------
   # sign up. this is the only users endpoint you can use without being logged in
   /api/users:
@@ -762,6 +791,28 @@ components:
         email:
           type: string
           format: email
+
+    ResetPasswordRequest:
+      type: object
+      required: [token, new_password]
+      properties:
+        token:
+          type: string
+          description: The token from the reset link in the email.
+        new_password:
+          type: string
+          format: password
+          writeOnly: true
+          minLength: 8
+          allOf:
+            - pattern: '[A-Z]'
+            - pattern: '[0-9]'
+            - pattern: '[\x21-\x2F\x3A-\x40\x5B-\x60\x7B-\x7E]'
+          description: >-
+            Same rules as sign up: at least 8 characters, one uppercase ASCII
+            letter (A-Z), one digit (0-9), and one ASCII punctuation character
+            such as !, @, #, or _. Must not exceed 72 UTF-8 bytes.
+          example: "NewPassword1!"
 
     TokenResponse:
       type: object

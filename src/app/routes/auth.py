@@ -14,7 +14,12 @@ from ..core.database import get_db
 from ..crud import auth as auth_crud
 from ..crud import password_reset as password_reset_crud
 from ..crud.user import get_user_by_email, get_user_by_id
-from ..schemas.auth import ForgotPasswordRequest, LoginRequest, RefreshRequest
+from ..schemas.auth import (
+    ForgotPasswordRequest,
+    LoginRequest,
+    RefreshRequest,
+    ResetPasswordRequest,
+)
 from ..schemas.common import SuccessResponse
 from ..schemas.token import Token
 from ..services.email import frontend_url, send_password_reset_email
@@ -198,4 +203,21 @@ def forgot_password(
                 frontend_url(f"reset-password?token={raw_token}"),
                 password_reset_crud.RESET_TOKEN_EXPIRE_MINUTES,
             )
+    return SuccessResponse()
+
+
+@router.post("/reset-password", response_model=SuccessResponse)
+def reset_password(
+    body: ResetPasswordRequest,
+    db: Session = Depends(get_db),
+) -> SuccessResponse:
+    """Set a new password with a token from a reset email, and log out everywhere."""
+    reset_token = password_reset_crud.get_usable_reset_token(db, body.token)
+    if reset_token is None or not password_reset_crud.reset_password(
+        db, reset_token, body.new_password
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired reset link",
+        )
     return SuccessResponse()

@@ -2,6 +2,8 @@
 
 from pydantic import BaseModel, EmailStr
 
+from app.core.password_policy import NewPassword
+
 
 class LoginRequest(BaseModel):
     email: EmailStr
@@ -20,3 +22,8 @@ class TokenResponse(BaseModel):
 
 class ForgotPasswordRequest(BaseModel):
     email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: NewPassword
