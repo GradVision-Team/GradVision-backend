@@ -1,0 +1,5 @@
+Hi {{ first_name }},
+
+Welcome to GradVision! Your account is ready. You can now search for graduate programs and track your applications in one place.
+
+Log in to GradVision: {{ login_url }}
