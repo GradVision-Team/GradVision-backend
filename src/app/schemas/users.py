@@ -7,13 +7,13 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.schemas.base import PartialUpdate
 from app.schemas.past_education import PastEducation, PastEducationCreate
-
+from app.core.password_policy import NewPassword
 
 class UserCreate(BaseModel):
     first_name: str
     last_name: str
     email: EmailStr
-    password: str
+    password: NewPassword
     past_education: list[PastEducationCreate] = Field(default_factory=list)
 
 
@@ -36,7 +36,7 @@ class UserUpdate(PartialUpdate):
     first_name: Optional[str] = None
     last_name: Optional[str] = None
     email: Optional[EmailStr] = None
-    password: Optional[str] = None
+    password: Optional[NewPassword] = None
     past_education: Optional[list[PastEducationCreate]] = None
     research_interests: Optional[list[str]] = None
     career_goals: Optional[list[str]] = None
