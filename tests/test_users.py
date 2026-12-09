@@ -25,7 +25,7 @@ def signup_payload(**overrides):
         "first_name": "Ada",
         "last_name": "Lovelace",
         "email": "ada@example.com",
-        "password": "analytical-engine",
+        "password": "Analytical-engine1!",
         **overrides,
     }
 
@@ -47,7 +47,7 @@ class TestSignup:
     def test_response_never_contains_the_password(self, client):
         response = client.post("/api/users", json=signup_payload())
 
-        assert "analytical-engine" not in response.text
+        assert "Analytical-engine1!" not in response.text
         assert "password" not in response.json()["user"]
         assert "hashed_password" not in response.json()["user"]
 
@@ -55,7 +55,7 @@ class TestSignup:
         client.post("/api/users", json=signup_payload())
 
         stored = db_session.execute(select(User)).scalar_one()
-        assert stored.hashed_password != "analytical-engine"
+        assert stored.hashed_password != "Analytical-engine1!"
         assert stored.hashed_password.startswith("$2")  # bcrypt
 
     def test_saves_past_education(self, client):
@@ -185,7 +185,7 @@ class TestUpdateUser:
         client.patch(
             f"/api/users/{user.user_id}",
             headers=user.headers,
-            json={"password": "a-brand-new-password"},
+            json={"password": "A-brand-new-password1!"},
         )
 
         old = client.post(
@@ -193,7 +193,7 @@ class TestUpdateUser:
         )
         new = client.post(
             "/api/auth/login",
-            json={"email": user.email, "password": "a-brand-new-password"},
+            json={"email": user.email, "password": "A-brand-new-password1!"},
         )
         assert old.status_code == 401
         assert new.status_code == 200
