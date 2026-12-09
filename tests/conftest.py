@@ -31,6 +31,7 @@ from app.services import email as email_service  # noqa: E402
 
 TEST_PASSWORD = "Dummy123!"
 
+
 @pytest.fixture(autouse=True)
 def fast_bcrypt(monkeypatch):
     """bcrypt is slow on purpose (cost 12); use the minimum cost so signups are cheap.

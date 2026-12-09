@@ -220,6 +220,17 @@ class TestTemplates:
             render_email("welcome", login_url="https://example.com")
 
 
+class TestSendWelcomeEmail:
+    def test_template_error_is_logged_not_raised(self, monkeypatch, caplog):
+        def broken_render(template, **context):
+            raise RuntimeError("template missing")
+
+        monkeypatch.setattr(email_service, "render_email", broken_render)
+
+        assert email_service.send_welcome_email("ada@example.com", "Ada") is False
+        assert "welcome" in caplog.text
+
+
 class TestFrontendUrl:
     @pytest.mark.parametrize("value", [None, "", " "])
     def test_defaults_to_the_local_frontend(self, monkeypatch, value):
