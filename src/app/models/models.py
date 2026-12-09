@@ -382,3 +382,40 @@ class RefreshToken(Base):
         server_default=func.now(),
         nullable=False,
     )
+
+
+class PasswordResetToken(Base):
+    """A password reset link. Only a hash of the token is stored."""
+
+    __tablename__ = "password_reset_tokens"
+
+    reset_token_id: Mapped[int] = mapped_column(primary_key=True)
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.user_id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+
+    token_hash: Mapped[str] = mapped_column(
+        String(64),
+        unique=True,
+        nullable=False,
+        index=True,
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+    )
+
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+    )
+
+    # Set when the token is used, or cancelled by a newer request.
+    used_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
