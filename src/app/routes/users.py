@@ -1,6 +1,6 @@
 """User profile routes (sign up and My Vision profile CRUD)."""
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from ..api.deps import get_current_user
@@ -12,6 +12,7 @@ from ..models.models import User as UserModel
 from ..schemas.common import SuccessResponse, UserCreateResponse
 from ..schemas.programs import ProgramIdRequest, ProgramSummary
 from ..schemas.users import User, UserCreate, UserUpdate
+from ..services.email import send_welcome_email
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
@@ -101,6 +102,7 @@ def unsave_program(
 @router.post("", response_model=UserCreateResponse, status_code=status.HTTP_201_CREATED)
 def create_user(
     user_in: UserCreate,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
 ) -> UserCreateResponse:
     if user_crud.get_user_by_email(db, user_in.email):
@@ -109,6 +111,9 @@ def create_user(
             detail="Email is already registered",
         )
     user = user_crud.create_user(db, user_in)
+    # Runs after the response is sent, so a slow or failed email never holds up
+    # signup. Pass plain values: the DB session is closed by the time it runs.
+    background_tasks.add_task(send_welcome_email, user.email, user.first_name)
     return UserCreateResponse(user=User.model_validate(user))
 
 

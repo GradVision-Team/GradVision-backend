@@ -144,7 +144,7 @@ The API uses JWT bearer authentication.
 
 Flow:
 
-1. **Sign up** — `POST /api/users` (public).
+1. **Sign up** — `POST /api/users` (public). After the response is sent, a welcome email goes to the new address (see [Email](#email)); if it can't be sent, signup still succeeds.
 2. **Log in** — `POST /api/auth/login` with `{"email": ..., "password": ...}` returns `access_token` and `refresh_token`.
 3. **Call protected endpoints** with the access token in the `Authorization` header.
 4. **Refresh** — `POST /api/auth/refresh` with `{"refresh_token": ...}` returns a new access token.

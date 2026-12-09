@@ -119,6 +119,18 @@ def render_email(template: str, **context: object) -> tuple[str, str]:
     return html, text
 
 
+def send_welcome_email(to: str, first_name: str) -> bool:
+    """Send the welcome email for a new account. Never raises, like send_email."""
+    try:
+        html, text = render_email(
+            "welcome", first_name=first_name, login_url=frontend_url("login")
+        )
+    except Exception:
+        logger.exception("Could not render the welcome email")
+        return False
+    return send_email(to, "Welcome to GradVision", html, text)
+
+
 def frontend_url(path: str = "") -> str:
     """Build a link to a frontend page, for use in emails."""
     base = _setting("FRONTEND_URL", DEFAULT_FRONTEND_URL).rstrip("/")

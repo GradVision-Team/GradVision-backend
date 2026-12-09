@@ -9,6 +9,7 @@ from app.schemas.base import PartialUpdate
 from app.schemas.past_education import PastEducation, PastEducationCreate
 from app.core.password_policy import NewPassword
 
+
 class UserCreate(BaseModel):
     first_name: str
     last_name: str
